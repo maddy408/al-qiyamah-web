@@ -13,7 +13,7 @@ add_action( 'after_setup_theme', function () {
 add_filter( 'language_attributes', function ( $output ) {
 	if ( class_exists( 'AlQiyama_I18n' ) ) {
 		$lang = AlQiyama_I18n::get_lang();
-		return 'lang="' . esc_attr( $lang ) . '"';
+		return 'lang="' . esc_attr( 'ta' === $lang ? 'ta' : 'en' ) . '"';
 	}
 	return $output;
 } );
@@ -57,7 +57,7 @@ add_action( 'wp_enqueue_scripts', function () {
 
 	$today_rate_row = class_exists( 'AlQiyama_DB' ) ? AlQiyama_DB::get_today_rate() : null;
 	$rate_value     = $today_rate_row ? (float) $today_rate_row->rate_per_gram : 0;
-	$current_lang   = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
+	$current_lang   = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'default';
 
 	wp_localize_script(
 		'alqiyama-main',
@@ -68,6 +68,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			'todayRate'     => $rate_value,
 			'rateAvailable' => $rate_value > 0,
 			'lang'          => $current_lang,
+			'defaultTaKeys' => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_default_ta_keys() : [],
 			'i18n'          => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_dictionary() : [],
 			'branchMaps'    => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_branch_maps() : [],
 		]

@@ -672,48 +672,86 @@ $aq_branch_addr = function ( $addr ) use ( $aq_lang ) {
 			</div>
 
 			<div class="branches-grid">
-				<?php foreach ( $branches as $branch ) : ?>
+				<?php foreach ( $branches as $idx => $branch ) : ?>
 					<?php
 					$phone_digits = preg_replace( '/\D+/', '', $branch->contact_number );
+					$map_variant  = (int) ( $idx % 4 );
 					?>
 					<article class="branch-card">
-						<div class="branch-top">
-							<div class="branch-header">
-								<span class="branch-pin" aria-hidden="true">
-									<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-										<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-										<circle cx="12" cy="10" r="3"/>
-									</svg>
-								</span>
-								<h3 data-branch-raw="<?php echo esc_attr( $branch->branch_name ); ?>"><?php echo esc_html( $aq_branch_name( $branch->branch_name ) ); ?></h3>
+						<div class="branch-card-info">
+							<div class="branch-top">
+								<div class="branch-header">
+									<span class="branch-pin" aria-hidden="true">
+										<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+											<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+											<circle cx="12" cy="10" r="3"/>
+										</svg>
+									</span>
+									<h3 data-branch-raw="<?php echo esc_attr( $branch->branch_name ); ?>"><?php echo esc_html( $aq_branch_name( $branch->branch_name ) ); ?></h3>
+								</div>
+
+								<div class="branch-body">
+									<?php if ( ! empty( $branch->address_line ) ) : ?>
+										<p class="branch-location"><strong data-i18n="branch_loc_lbl"><?php echo esc_html( $aq_t( 'branch_loc_lbl' ) ); ?></strong> <span data-branch-addr-raw="<?php echo esc_attr( $branch->address_line ); ?>"><?php echo esc_html( $aq_branch_addr( $branch->address_line ) ); ?></span></p>
+									<?php endif; ?>
+
+									<?php if ( ! empty( $branch->contact_number ) ) : ?>
+										<p class="branch-phone"><strong data-i18n="branch_contact_lbl"><?php echo esc_html( $aq_t( 'branch_contact_lbl' ) ); ?></strong> <?php echo esc_html( $branch->contact_number ); ?></p>
+									<?php endif; ?>
+								</div>
 							</div>
 
-							<div class="branch-body">
-								<?php if ( ! empty( $branch->address_line ) ) : ?>
-									<p class="branch-location"><strong data-i18n="branch_loc_lbl"><?php echo esc_html( $aq_t( 'branch_loc_lbl' ) ); ?></strong> <span data-branch-addr-raw="<?php echo esc_attr( $branch->address_line ); ?>"><?php echo esc_html( $aq_branch_addr( $branch->address_line ) ); ?></span></p>
+							<div class="branch-actions">
+								<?php if ( ! empty( $branch->map_url ) ) : ?>
+									<a href="<?php echo esc_url( $branch->map_url ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-pink btn-sm" data-i18n="branch_btn_dir">
+										<?php echo esc_html( $aq_t( 'branch_btn_dir' ) ); ?>
+									</a>
 								<?php endif; ?>
 
-								<?php if ( ! empty( $branch->contact_number ) ) : ?>
-									<p class="branch-phone"><strong data-i18n="branch_contact_lbl"><?php echo esc_html( $aq_t( 'branch_contact_lbl' ) ); ?></strong> <?php echo esc_html( $branch->contact_number ); ?></p>
+								<?php if ( strlen( $phone_digits ) >= 10 ) : ?>
+									<a href="tel:<?php echo esc_attr( $phone_digits ); ?>" class="btn btn-outline-rose btn-sm" data-i18n="branch_btn_contact">
+										<?php echo esc_html( $aq_t( 'branch_btn_contact' ) ); ?>
+									</a>
+								<?php else : ?>
+									<a href="#contact" class="btn btn-outline-rose btn-sm" data-i18n="branch_btn_contact">
+										<?php echo esc_html( $aq_t( 'branch_btn_contact' ) ); ?>
+									</a>
 								<?php endif; ?>
 							</div>
 						</div>
 
-						<div class="branch-actions">
+						<div class="branch-mini-map branch-mini-map--v<?php echo esc_attr( $map_variant ); ?>">
+							<div class="branch-map-fallback" aria-hidden="true">
+								<svg class="branch-map-grid-svg" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<rect width="140" height="140" fill="#FFF9ED"/>
+									<?php if ( 0 === $map_variant ) : ?>
+										<path d="M0 32H140M0 72H140M0 112H140M34 0V140M76 0V140M114 0V140" stroke="#F4C6CE" stroke-width="1.3" opacity="0.7"/>
+										<path d="M0 52L140 88M48 0L96 140" stroke="#D6B56D" stroke-width="2" opacity="0.55"/>
+									<?php elseif ( 1 === $map_variant ) : ?>
+										<path d="M0 24H140M0 64H140M0 104H140M26 0V140M68 0V140M108 0V140" stroke="#F4C6CE" stroke-width="1.3" opacity="0.7"/>
+										<path d="M12 140L116 0M0 84L140 42" stroke="#D6B56D" stroke-width="2" opacity="0.55"/>
+									<?php elseif ( 2 === $map_variant ) : ?>
+										<path d="M0 40H140M0 86H140M22 0V140M62 0V140M104 0V140" stroke="#F4C6CE" stroke-width="1.3" opacity="0.7"/>
+										<path d="M0 22C50 48 92 48 140 24M38 140L104 0" stroke="#D6B56D" stroke-width="2" opacity="0.55"/>
+									<?php else : ?>
+										<path d="M0 30H140M0 70H140M0 116H140M40 0V140M88 0V140" stroke="#F4C6CE" stroke-width="1.3" opacity="0.7"/>
+										<path d="M0 102L140 34M64 0V140" stroke="#D6B56D" stroke-width="2" opacity="0.55"/>
+									<?php endif; ?>
+									<circle cx="70" cy="70" r="24" fill="#FCE8ED" opacity="0.55"/>
+								</svg>
+								<span class="branch-map-pin-badge">
+									<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+										<circle cx="12" cy="10" r="3"/>
+									</svg>
+								</span>
+							</div>
 							<?php if ( ! empty( $branch->map_url ) ) : ?>
-								<a href="<?php echo esc_url( $branch->map_url ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-pink btn-sm" data-i18n="branch_btn_dir">
-									<?php echo esc_html( $aq_t( 'branch_btn_dir' ) ); ?>
-								</a>
-							<?php endif; ?>
-
-							<?php if ( strlen( $phone_digits ) >= 10 ) : ?>
-								<a href="tel:<?php echo esc_attr( $phone_digits ); ?>" class="btn btn-outline-rose btn-sm" data-i18n="branch_btn_contact">
-									<?php echo esc_html( $aq_t( 'branch_btn_contact' ) ); ?>
-								</a>
-							<?php else : ?>
-								<a href="#contact" class="btn btn-outline-rose btn-sm" data-i18n="branch_btn_contact">
-									<?php echo esc_html( $aq_t( 'branch_btn_contact' ) ); ?>
-								</a>
+								<a href="<?php echo esc_url( $branch->map_url ); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="branch-map-link"
+									aria-label="<?php echo esc_attr( $branch->branch_name ); ?>"></a>
 							<?php endif; ?>
 						</div>
 					</article>

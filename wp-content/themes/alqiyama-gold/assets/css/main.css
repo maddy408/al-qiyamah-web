@@ -263,7 +263,7 @@ main,
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 20px;
+	gap: 12px;
 	height: 80px;
 }
 
@@ -320,21 +320,41 @@ main,
 .desktop-nav {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: 4px;
+	min-width: 0;
 }
 
 .desktop-nav a {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
-	min-height: 38px;
-	font-size: 14px;
+	min-height: 36px;
+	font-size: 13.5px;
 	font-weight: 600;
 	color: var(--royal-blue);
-	padding: 8px 12px;
+	padding: 7px 10px;
 	border-radius: 999px;
 	white-space: nowrap;
 	transition: color var(--transition), background var(--transition);
+}
+
+html[lang="ta"] .desktop-nav a {
+	font-size: 12.5px;
+	padding: 6px 8px;
+}
+
+html[lang="ta"] .desktop-nav .nav-cta {
+	padding: 7px 12px;
+	font-size: 12.5px;
+	margin-left: 4px;
+}
+
+html[lang="ta"] .brand-name {
+	font-size: 18px;
+}
+
+html[lang="ta"] .brand-tag {
+	letter-spacing: 0.1em;
 }
 
 .desktop-nav a:not(.nav-cta)::after {
@@ -433,10 +453,10 @@ main,
 	background: transparent;
 	color: var(--royal-blue, #70434D);
 	font-family: inherit;
-	font-size: 12px;
+	font-size: 11.5px;
 	font-weight: 700;
 	line-height: 1.2;
-	padding: 6px 10px;
+	padding: 5px 8px;
 	border-radius: 999px;
 	cursor: pointer;
 	white-space: nowrap;
@@ -453,9 +473,52 @@ main,
 	box-shadow: 0 2px 8px rgba(216, 11, 98, 0.25);
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1180px) {
+	.desktop-nav {
+		display: none;
+	}
 	.header-mobile-controls {
 		display: flex;
+	}
+	.mobile-menu-btn {
+		display: flex;
+	}
+	.lang-btn {
+		padding: 5px 8px;
+		font-size: 11px;
+	}
+}
+
+@media (max-width: 480px) {
+	.header-inner {
+		height: 68px;
+		gap: 8px;
+	}
+	.brand-logo {
+		gap: 8px;
+		min-width: 0;
+	}
+	.brand-logo-wrap {
+		width: 38px;
+		height: 38px;
+	}
+	.brand-name {
+		font-size: 14px;
+		letter-spacing: 0.04em;
+	}
+	.brand-tag {
+		font-size: 8.5px;
+		letter-spacing: 0.08em;
+	}
+	.header-mobile-controls {
+		gap: 4px;
+	}
+	.lang-btn {
+		padding: 4px 6px;
+		font-size: 10.5px;
+	}
+	.mobile-menu-btn {
+		padding: 6px 4px;
 	}
 }
 
@@ -2296,13 +2359,98 @@ input[readonly] {
 	background: var(--white);
 	border: 1px solid var(--luxury-gold);
 	border-radius: var(--radius);
-	padding: 28px;
+	padding: 24px;
+	display: flex;
+	flex-direction: row;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 18px;
+	box-shadow: var(--shadow-soft);
+	transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.branch-card-info {
+	flex: 1 1 auto;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	gap: 20px;
-	box-shadow: var(--shadow-soft);
-	transition: transform var(--transition), box-shadow var(--transition);
+	gap: 18px;
+}
+
+.branch-mini-map {
+	position: relative;
+	width: 132px;
+	min-height: 132px;
+	flex-shrink: 0;
+	border-radius: 14px;
+	overflow: hidden;
+	border: 1.5px solid var(--luxury-gold);
+	background: #FFF9ED;
+	box-shadow: 0 4px 14px rgba(112, 67, 77, 0.08);
+	align-self: center;
+}
+
+.branch-map-fallback {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.branch-map-grid-svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.branch-map-pin-badge {
+	position: relative;
+	z-index: 1;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #E91E73 0%, #9E0B4B 100%);
+	border: 1.5px solid var(--luxury-gold);
+	color: var(--white);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 12px rgba(216, 11, 98, 0.28);
+}
+
+.branch-map-link {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	display: block;
+	transition: background 0.2s ease;
+}
+
+.branch-mini-map:hover .branch-map-link {
+	background: rgba(244, 198, 206, 0.14);
+}
+
+@media (max-width: 992px) {
+	.branch-mini-map {
+		width: 116px;
+		min-height: 116px;
+	}
+}
+
+@media (max-width: 520px) {
+	.branch-card {
+		flex-direction: column;
+		padding: 20px;
+	}
+	.branch-mini-map {
+		width: 100%;
+		min-height: 120px;
+		height: 120px;
+	}
 }
 
 .branch-card:hover {

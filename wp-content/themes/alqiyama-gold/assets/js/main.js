@@ -1,11 +1,19 @@
 (function () {
 	'use strict';
 
-	var data = window.alqiyamaData || { ajaxUrl: '', nonce: '', todayRate: 0, rateAvailable: false, lang: 'en', i18n: {}, branchMaps: {} };
-	var currentLang = (data.lang === 'ta' || data.lang === 'en') ? data.lang : 'en';
+	var data = window.alqiyamaData || { ajaxUrl: '', nonce: '', todayRate: 0, rateAvailable: false, lang: 'default', defaultTaKeys: [], i18n: {}, branchMaps: {} };
+	var currentLang = (data.lang === 'ta' || data.lang === 'en' || data.lang === 'default') ? data.lang : 'default';
+	var defaultTaSet = Array.isArray(data.defaultTaKeys) ? data.defaultTaKeys : [];
+
+	function effectiveLangForKey(lang, key) {
+		if (lang === 'ta') return 'ta';
+		if (lang === 'en') return 'en';
+		return defaultTaSet.indexOf(key) !== -1 ? 'ta' : 'en';
+	}
 
 	function t(key) {
-		var dict = (data.i18n && data.i18n[currentLang]) ? data.i18n[currentLang] : {};
+		var eff = effectiveLangForKey(currentLang, key);
+		var dict = (data.i18n && data.i18n[eff]) ? data.i18n[eff] : {};
 		if (dict && Object.prototype.hasOwnProperty.call(dict, key)) {
 			return dict[key];
 		}
@@ -21,14 +29,15 @@
 	}
 
 	function applyLanguage(lang, persist) {
-		if (lang !== 'en' && lang !== 'ta') return;
+		if (lang !== 'default' && lang !== 'en' && lang !== 'ta') return;
 		currentLang = lang;
 		data.lang = lang;
 		if (persist) saveLangCookie(lang);
 
-		document.documentElement.setAttribute('lang', lang);
-		if (data.i18n && data.i18n[lang] && data.i18n[lang].seo_title) {
-			document.title = data.i18n[lang].seo_title;
+		var htmlLang = (lang === 'ta') ? 'ta' : 'en';
+		document.documentElement.setAttribute('lang', htmlLang);
+		if (data.i18n && data.i18n[htmlLang] && data.i18n[htmlLang].seo_title) {
+			document.title = data.i18n[htmlLang].seo_title;
 		}
 
 		document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -46,14 +55,15 @@
 			if (key) el.setAttribute('aria-label', t(key));
 		});
 
-		var branchNames = (data.branchMaps && data.branchMaps.names && data.branchMaps.names[lang]) ? data.branchMaps.names[lang] : {};
+		var branchLang = (lang === 'ta') ? 'ta' : 'en';
+		var branchNames = (data.branchMaps && data.branchMaps.names && data.branchMaps.names[branchLang]) ? data.branchMaps.names[branchLang] : {};
 		document.querySelectorAll('[data-branch-raw]').forEach(function (el) {
 			var raw = el.getAttribute('data-branch-raw') || '';
 			var upper = raw.trim().toUpperCase();
 			el.textContent = branchNames[upper] || raw;
 		});
 
-		var branchAddrs = (data.branchMaps && data.branchMaps.addresses && data.branchMaps.addresses[lang]) ? data.branchMaps.addresses[lang] : {};
+		var branchAddrs = (data.branchMaps && data.branchMaps.addresses && data.branchMaps.addresses[branchLang]) ? data.branchMaps.addresses[branchLang] : {};
 		document.querySelectorAll('[data-branch-addr-raw]').forEach(function (el) {
 			var raw = el.getAttribute('data-branch-addr-raw') || '';
 			el.textContent = branchAddrs[raw] || raw;
@@ -89,21 +99,16 @@
 		btn.addEventListener('click', function () {
 			var nextLang = btn.getAttribute('data-lang');
 			if (nextLang) {
-				applyLanguage(nextLang, true);
+				applyLanguage(nextLang === currentLang ? 'default' : nextLang, false);
 			}
 		});
 	});
 
-	(function initSavedLanguage() {
-		var saved = '';
+	(function clearLegacyLangStorage() {
 		try {
-			saved = localStorage.getItem('alqiyama_lang') || '';
+			localStorage.removeItem('alqiyama_lang');
 		} catch (e) {}
-		if ((saved === 'en' || saved === 'ta') && saved !== currentLang) {
-			applyLanguage(saved, true);
-		} else {
-			saveLangCookie(currentLang);
-		}
+		document.cookie = 'alqiyama_lang=;path=/;max-age=0;SameSite=Lax';
 	})();
 
 	function formatINR(num) {

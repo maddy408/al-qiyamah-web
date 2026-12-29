@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php wp_body_open(); ?>
 
 <?php
-$aq_lang = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
+$aq_lang = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'default';
 $aq_t    = function ( $key ) use ( $aq_lang ) {
 	return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::t( $key, $aq_lang ) : $key;
 };
@@ -61,7 +61,7 @@ $aq_t    = function ( $key ) use ( $aq_lang ) {
 
 		<div class="header-mobile-controls">
 			<div class="lang-switcher lang-switcher--mobile" role="group" data-i18n-aria="lang_switcher_aria" aria-label="<?php echo esc_attr( $aq_t( 'lang_switcher_aria' ) ); ?>">
-				<button type="button" class="lang-btn <?php echo 'en' === $aq_lang ? 'is-active' : ''; ?>" data-lang="en" aria-pressed="<?php echo 'en' === $aq_lang ? 'true' : 'false'; ?>">English</button>
+				<button type="button" class="lang-btn <?php echo 'en' === $aq_lang ? 'is-active' : ''; ?>" data-lang="en" aria-pressed="<?php echo 'en' === $aq_lang ? 'true' : 'false'; ?>">EN</button>
 				<button type="button" class="lang-btn <?php echo 'ta' === $aq_lang ? 'is-active' : ''; ?>" data-lang="ta" aria-pressed="<?php echo 'ta' === $aq_lang ? 'true' : 'false'; ?>">தமிழ்</button>
 			</div>
 			<button class="mobile-menu-btn" id="mobileMenuBtn" data-i18n-aria="menu_open_aria" aria-label="<?php echo esc_attr( $aq_t( 'menu_open_aria' ) ); ?>" aria-expanded="false" aria-controls="mobileDrawer">

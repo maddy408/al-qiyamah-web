@@ -9,28 +9,50 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AlQiyama_I18n {
 
 	/**
-	 * Resolve current customer-facing language ('en' or 'ta').
+	 * Resolve current customer-facing language ('default', 'en', or 'ta').
 	 */
 	public static function get_lang() {
 		if ( isset( $_GET['lang'] ) ) {
 			$q = sanitize_key( wp_unslash( $_GET['lang'] ) );
-			if ( in_array( $q, [ 'en', 'ta' ], true ) ) {
+			if ( in_array( $q, [ 'default', 'en', 'ta' ], true ) ) {
 				return $q;
 			}
 		}
 		if ( isset( $_POST['lang'] ) ) {
 			$p = sanitize_key( wp_unslash( $_POST['lang'] ) );
-			if ( in_array( $p, [ 'en', 'ta' ], true ) ) {
+			if ( in_array( $p, [ 'default', 'en', 'ta' ], true ) ) {
 				return $p;
 			}
 		}
-		if ( isset( $_COOKIE['alqiyama_lang'] ) ) {
-			$c = sanitize_key( wp_unslash( $_COOKIE['alqiyama_lang'] ) );
-			if ( in_array( $c, [ 'en', 'ta' ], true ) ) {
-				return $c;
-			}
-		}
-		return 'en';
+		return 'default';
+	}
+
+	/**
+	 * Keys rendered in Tamil when in 'default' bilingual mode (matching original site layout).
+	 */
+	public static function get_default_ta_keys() {
+		return [
+			'hero_highlight_line',
+			'about_lead',
+			'about_copy',
+			'about_hl_title',
+			'about_hl_desc',
+			'about_motto',
+			'about_bullet_1',
+			'about_bullet_2',
+			'about_bullet_3',
+			'about_btn_rate',
+			'about_btn_calc',
+			'rate_f1_tag',
+			'rate_f1_title',
+			'rate_f1_desc',
+			'rate_f2_tag',
+			'rate_f2_title',
+			'rate_f2_desc',
+			'rate_f3_tag',
+			'rate_f3_title',
+			'rate_f3_desc',
+		];
 	}
 
 	/**
@@ -354,7 +376,7 @@ class AlQiyama_I18n {
 				'branches_subtitle'    => 'நேரடி தங்க ஆய்வு மற்றும் சரிபார்ப்பிற்கு அருகிலுள்ள AL QIYAMAH GOLD கிளையைத் தேர்வு செய்யுங்கள்.',
 				'branch_loc_lbl'       => 'இடம்:',
 				'branch_contact_lbl'   => 'தொடர்புக்கு:',
-				'branch_btn_dir'       => 'வழிகாட்டல்',
+				'branch_btn_dir'       => 'வழிகாட்டுதலைப் பெற',
 				'branch_btn_contact'   => 'தொடர்பு',
 				'contact_eyebrow'      => 'தொடர்பு கொள்ள',
 				'contact_heading'      => 'தொடர்புக்கு',
@@ -389,6 +411,10 @@ class AlQiyama_I18n {
 	public static function t( $key, $lang = null ) {
 		$lang = $lang ?: self::get_lang();
 		$dict = self::get_dictionary();
+		if ( 'default' === $lang ) {
+			$effective = in_array( $key, self::get_default_ta_keys(), true ) ? 'ta' : 'en';
+			return $dict[ $effective ][ $key ] ?? ( $dict['en'][ $key ] ?? $key );
+		}
 		if ( isset( $dict[ $lang ][ $key ] ) ) {
 			return $dict[ $lang ][ $key ];
 		}
