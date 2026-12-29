@@ -19,6 +19,17 @@ $rate_time_disp = $rate_available ? wp_date( 'h:i A', strtotime( $today_rate->up
 
 $contact_lines = array_filter( array_map( 'trim', explode( "\n", $settings['contact_numbers'] ?? '' ) ) );
 $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
+
+$aq_lang = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
+$aq_t    = function ( $key ) use ( $aq_lang ) {
+	return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::t( $key, $aq_lang ) : $key;
+};
+$aq_branch_name = function ( $name ) use ( $aq_lang ) {
+	return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::branch_name( $name, $aq_lang ) : $name;
+};
+$aq_branch_addr = function ( $addr ) use ( $aq_lang ) {
+	return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::branch_address( $addr, $aq_lang ) : $addr;
+};
 ?>
 
 <main id="main-content">
@@ -27,36 +38,36 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 	<section class="hero-section">
 		<div class="container hero-grid">
 			<div class="hero-content">
-				<span class="hero-eyebrow">AL QIYAMAH GOLD &bull; TRUST IS OUR TREASURE</span>
-				<h1>Sell Your Old Gold With Confidence</h1>
-				<p class="hero-subtitle">
-					Transparent daily gold rates, precision weighing, and courteous branch inspection. Unlock the true value of your gold ornaments with complete peace of mind.
+				<span class="hero-eyebrow" data-i18n="hero_eyebrow"><?php echo esc_html( $aq_t( 'hero_eyebrow' ) ); ?></span>
+				<h1 data-i18n="hero_title"><?php echo esc_html( $aq_t( 'hero_title' ) ); ?></h1>
+				<p class="hero-subtitle" data-i18n="hero_subtitle">
+					<?php echo esc_html( $aq_t( 'hero_subtitle' ) ); ?>
 				</p>
-				<p class="hero-tamil-line" lang="ta">
-					உங்கள் நம்பிக்கையின் நகை விற்பனை மையம் &mdash; உயர்ந்த விலை &amp; உடனடி பணம்!
+				<p class="hero-tamil-line" data-i18n="hero_highlight_line">
+					<?php echo esc_html( $aq_t( 'hero_highlight_line' ) ); ?>
 				</p>
 				<div class="hero-actions">
-					<a href="#gold-rate" class="btn btn-pink">Check Today's Gold Rate</a>
-					<a href="#calculator" class="btn btn-outline-rose">Calculate Your Gold Value</a>
+					<a href="#gold-rate" class="btn btn-pink" data-i18n="hero_cta_primary"><?php echo esc_html( $aq_t( 'hero_cta_primary' ) ); ?></a>
+					<a href="#calculator" class="btn btn-outline-rose" data-i18n="hero_cta_secondary"><?php echo esc_html( $aq_t( 'hero_cta_secondary' ) ); ?></a>
 				</div>
 				<div class="hero-trust-strip">
 					<div class="trust-item">
 						<span class="mini-icon-badge" aria-hidden="true">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
 						</span>
-						<div class="trust-item-text"><strong>100%</strong><span>Transparent Valuation</span></div>
+						<div class="trust-item-text"><strong data-i18n="hero_trust_1_val"><?php echo esc_html( $aq_t( 'hero_trust_1_val' ) ); ?></strong><span data-i18n="hero_trust_1_lbl"><?php echo esc_html( $aq_t( 'hero_trust_1_lbl' ) ); ?></span></div>
 					</div>
 					<div class="trust-item">
 						<span class="mini-icon-badge" aria-hidden="true">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
 						</span>
-						<div class="trust-item-text"><strong>Live</strong><span>Daily Updated Rate</span></div>
+						<div class="trust-item-text"><strong data-i18n="hero_trust_2_val"><?php echo esc_html( $aq_t( 'hero_trust_2_val' ) ); ?></strong><span data-i18n="hero_trust_2_lbl"><?php echo esc_html( $aq_t( 'hero_trust_2_lbl' ) ); ?></span></div>
 					</div>
 					<div class="trust-item">
 						<span class="mini-icon-badge" aria-hidden="true">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 						</span>
-						<div class="trust-item-text"><strong>4 Branches</strong><span>Direct Inspection</span></div>
+						<div class="trust-item-text"><strong data-i18n="hero_trust_3_val"><?php echo esc_html( $aq_t( 'hero_trust_3_val' ) ); ?></strong><span data-i18n="hero_trust_3_lbl"><?php echo esc_html( $aq_t( 'hero_trust_3_lbl' ) ); ?></span></div>
 					</div>
 				</div>
 			</div>
@@ -82,90 +93,90 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 				<a href="#calculator" class="showcase-tile">
 					<div class="showcase-tile-img">
 						<img src="<?php echo esc_url( $theme_uri . '/assets/images/old-gold-cash-banner.webp' . $img_ver ); ?>"
-							alt="Old Gold Buying Services - Turn Your Old Gold into Instant Cash" width="1400" height="788" loading="lazy" decoding="async">
+							alt="AL QIYAMAH GOLD" width="1400" height="788" loading="lazy" decoding="async">
 					</div>
 					<div class="showcase-tile-body">
-						<span class="tile-tag">OLD GOLD BUYING</span>
-						<h3>Sell Gold Ornaments</h3>
-						<p>Instant value calculation at today's live rate.</p>
+						<span class="tile-tag" data-i18n="tile_1_tag"><?php echo esc_html( $aq_t( 'tile_1_tag' ) ); ?></span>
+						<h3 data-i18n="tile_1_title"><?php echo esc_html( $aq_t( 'tile_1_title' ) ); ?></h3>
+						<p data-i18n="tile_1_desc"><?php echo esc_html( $aq_t( 'tile_1_desc' ) ); ?></p>
 					</div>
 				</a>
 
 				<a href="#about-us" class="showcase-tile">
 					<div class="showcase-tile-img">
 						<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-3.webp' . $img_ver ); ?>"
-							alt="Pledged and auction gold jewellery release support" width="800" height="600" loading="lazy" decoding="async">
+							alt="AL QIYAMAH GOLD" width="800" height="600" loading="lazy" decoding="async">
 					</div>
 					<div class="showcase-tile-body">
-						<span class="tile-tag">PLEDGE RELEASE</span>
-						<h3>Pledged &amp; Auction Gold Release</h3>
-						<p>Transparent support to release &amp; value pledged gold.</p>
+						<span class="tile-tag" data-i18n="tile_2_tag"><?php echo esc_html( $aq_t( 'tile_2_tag' ) ); ?></span>
+						<h3 data-i18n="tile_2_title"><?php echo esc_html( $aq_t( 'tile_2_title' ) ); ?></h3>
+						<p data-i18n="tile_2_desc"><?php echo esc_html( $aq_t( 'tile_2_desc' ) ); ?></p>
 					</div>
 				</a>
 
 				<a href="#branches" class="showcase-tile">
 					<div class="showcase-tile-img">
 						<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-5.webp' . $img_ver ); ?>"
-							alt="Visit our 4 branches across Tenkasi district" width="800" height="600" loading="lazy" decoding="async">
+							alt="AL QIYAMAH GOLD" width="800" height="600" loading="lazy" decoding="async">
 					</div>
 					<div class="showcase-tile-body">
-						<span class="tile-tag">4 TRUSTED BRANCHES</span>
-						<h3>In-Person Inspection</h3>
-						<p>Surandai &bull; Sankarankovil &bull; Kadayanallur &bull; Alangulam</p>
+						<span class="tile-tag" data-i18n="tile_3_tag"><?php echo esc_html( $aq_t( 'tile_3_tag' ) ); ?></span>
+						<h3 data-i18n="tile_3_title"><?php echo esc_html( $aq_t( 'tile_3_title' ) ); ?></h3>
+						<p data-i18n="tile_3_desc"><?php echo esc_html( $aq_t( 'tile_3_desc' ) ); ?></p>
 					</div>
 				</a>
 			</div>
 		</div>
 	</section>
 
-	<!-- 2. ABOUT US (TAMIL CONTENT IN STRUCTURED TWO-COLUMN LAYOUT) -->
-	<section class="about-section" id="about-us" lang="ta">
+	<!-- 2. ABOUT US (BILINGUAL TWO-COLUMN LAYOUT) -->
+	<section class="about-section" id="about-us">
 		<div class="container">
 			<div class="about-split-card">
 				<div class="about-split-grid">
 					<div class="about-left">
 						<div class="about-eyebrow-row">
 							<span class="about-diamond" aria-hidden="true">&#9670;</span>
-							<span class="section-eyebrow" style="margin-bottom:0;">ABOUT US</span>
+							<span class="section-eyebrow" style="margin-bottom:0;" data-i18n="about_eyebrow"><?php echo esc_html( $aq_t( 'about_eyebrow' ) ); ?></span>
 							<span class="about-eyebrow-line" aria-hidden="true"></span>
 						</div>
 
-						<h2 class="about-brand-title">Al Qiyamah <span>Gold</span></h2>
-						<p class="about-tagline">Cash for Gold &ndash; Trust Our Treasure</p>
+						<h2 class="about-brand-title">AL QIYAMAH <span>GOLD</span></h2>
+						<p class="about-tagline" data-i18n="about_tagline"><?php echo esc_html( $aq_t( 'about_tagline' ) ); ?></p>
 
 						<div class="about-tamil-blocks">
 							<div class="tamil-block">
-								<p class="tamil-lead">உங்கள் நம்பிக்கையின் நகை விற்பனை மையம்!</p>
-								<p class="tamil-copy">
-									பழைய தங்க நகைகளை விற்க வேண்டுமா? வங்கி அடகு அல்லது ஏல நகைகளை மீட்டுக்கொள்ள வேண்டுமா?
+								<p class="tamil-lead" data-i18n="about_lead"><?php echo esc_html( $aq_t( 'about_lead' ) ); ?></p>
+								<p class="tamil-copy" data-i18n="about_copy">
+									<?php echo esc_html( $aq_t( 'about_copy' ) ); ?>
 								</p>
 							</div>
 
 							<div class="tamil-highlight-box">
-								<strong>கவலை வேண்டாம்!</strong>
-								<p>உங்களுக்கு உயர்ந்த விலை மற்றும் உடனடி பணம் வழங்குகிறோம்!</p>
+								<strong data-i18n="about_hl_title"><?php echo esc_html( $aq_t( 'about_hl_title' ) ); ?></strong>
+								<p data-i18n="about_hl_desc"><?php echo esc_html( $aq_t( 'about_hl_desc' ) ); ?></p>
 							</div>
 
 							<div class="tamil-block">
-								<p class="tamil-motto">நம்பிக்கை... நேர்மை... விரைவான சேவை...</p>
+								<p class="tamil-motto" data-i18n="about_motto"><?php echo esc_html( $aq_t( 'about_motto' ) ); ?></p>
 								<ul class="tamil-service-list">
-									<li>பழைய தங்க நகைகள் கொள்முதல்</li>
-									<li>வங்கி அடகு &amp; ஏல நகை மீட்பு உதவி</li>
-									<li>துல்லியமான எடை &amp; உடனடி பணம்</li>
+									<li data-i18n="about_bullet_1"><?php echo esc_html( $aq_t( 'about_bullet_1' ) ); ?></li>
+									<li data-i18n="about_bullet_2"><?php echo esc_html( $aq_t( 'about_bullet_2' ) ); ?></li>
+									<li data-i18n="about_bullet_3"><?php echo esc_html( $aq_t( 'about_bullet_3' ) ); ?></li>
 								</ul>
 							</div>
 						</div>
 
 						<div class="about-actions">
-							<a href="#gold-rate" class="btn btn-pink btn-sm">இன்றைய தங்க விலை</a>
-							<a href="#calculator" class="btn btn-outline-rose btn-sm">மதிப்பை கணக்கிடுங்கள்</a>
+							<a href="#gold-rate" class="btn btn-pink btn-sm" data-i18n="about_btn_rate"><?php echo esc_html( $aq_t( 'about_btn_rate' ) ); ?></a>
+							<a href="#calculator" class="btn btn-outline-rose btn-sm" data-i18n="about_btn_calc"><?php echo esc_html( $aq_t( 'about_btn_calc' ) ); ?></a>
 						</div>
 					</div>
 
 					<div class="about-right">
 						<div class="about-image-frame">
 							<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-4.webp' . $img_ver ); ?>"
-								alt="Al Qiyamah Gold bridal ruby necklace and jhumkas"
+								alt="AL QIYAMAH GOLD"
 								width="1000" height="900" loading="lazy" decoding="async">
 						</div>
 					</div>
@@ -177,8 +188,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
 						</span>
 						<div>
-							<strong>Trusted &amp; Transparent</strong>
-							<span>100% Trust</span>
+							<strong data-i18n="about_bar_1_t"><?php echo esc_html( $aq_t( 'about_bar_1_t' ) ); ?></strong>
+							<span data-i18n="about_bar_1_s"><?php echo esc_html( $aq_t( 'about_bar_1_s' ) ); ?></span>
 						</div>
 					</div>
 					<div class="trust-bar-item">
@@ -186,8 +197,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
 						</span>
 						<div>
-							<strong>Instant Payment</strong>
-							<span>Quick &amp; Safe</span>
+							<strong data-i18n="about_bar_2_t"><?php echo esc_html( $aq_t( 'about_bar_2_t' ) ); ?></strong>
+							<span data-i18n="about_bar_2_s"><?php echo esc_html( $aq_t( 'about_bar_2_s' ) ); ?></span>
 						</div>
 					</div>
 					<div class="trust-bar-item">
@@ -195,8 +206,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>
 						</span>
 						<div>
-							<strong>Best Market Price</strong>
-							<span>Get the Highest Value</span>
+							<strong data-i18n="about_bar_3_t"><?php echo esc_html( $aq_t( 'about_bar_3_t' ) ); ?></strong>
+							<span data-i18n="about_bar_3_s"><?php echo esc_html( $aq_t( 'about_bar_3_s' ) ); ?></span>
 						</div>
 					</div>
 					<div class="trust-bar-item">
@@ -204,8 +215,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
 						</span>
 						<div>
-							<strong>Professional Service</strong>
-							<span>Always With You</span>
+							<strong data-i18n="about_bar_4_t"><?php echo esc_html( $aq_t( 'about_bar_4_t' ) ); ?></strong>
+							<span data-i18n="about_bar_4_s"><?php echo esc_html( $aq_t( 'about_bar_4_s' ) ); ?></span>
 						</div>
 					</div>
 				</div>
@@ -222,21 +233,21 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 				</div>
 				<div class="ornate-divider" aria-hidden="true">
 					<span></span>
-					<span class="section-eyebrow" style="margin-bottom:0;">LIVE MARKET VALUATION</span>
+					<span class="section-eyebrow" style="margin-bottom:0;" data-i18n="rate_eyebrow"><?php echo esc_html( $aq_t( 'rate_eyebrow' ) ); ?></span>
 					<span></span>
 				</div>
-				<h2>Today's Gold Rate</h2>
-				<p class="section-subtitle-italic">Updated directly by our administration for fair, transparent old gold buying.</p>
+				<h2 data-i18n="rate_heading"><?php echo esc_html( $aq_t( 'rate_heading' ) ); ?></h2>
+				<p class="section-subtitle-italic" data-i18n="rate_subtitle"><?php echo esc_html( $aq_t( 'rate_subtitle' ) ); ?></p>
 			</div>
 
 			<!-- TOP: Horizontal Split Live Rate Spotlight Card -->
 			<div class="rate-spotlight-card">
 				<div class="rate-spotlight-media">
 					<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-5.webp' . $img_ver ); ?>"
-						alt="22K Temple Gold Necklace and Jhumkas" width="1000" height="1400" loading="lazy" decoding="async">
+						alt="AL QIYAMAH GOLD" width="1000" height="1400" loading="lazy" decoding="async">
 					<span class="rate-badge-clean">
 						<span class="live-dot" aria-hidden="true"></span>
-						<?php echo $rate_available ? 'LIVE ACTIVE RATE' : 'RATE NOTICE'; ?>
+						<span data-i18n="<?php echo $rate_available ? 'rate_badge_live' : 'rate_badge_notice'; ?>"><?php echo esc_html( $rate_available ? $aq_t( 'rate_badge_live' ) : $aq_t( 'rate_badge_notice' ) ); ?></span>
 					</span>
 				</div>
 
@@ -274,18 +285,18 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 						<span class="tharasu-flank-line"></span>
 					</div>
 
-					<span class="rate-label">TODAY'S GOLD RATE</span>
+					<span class="rate-label" data-i18n="rate_label"><?php echo esc_html( $aq_t( 'rate_label' ) ); ?></span>
 					<?php if ( $rate_available ) : ?>
-						<div class="rate-value" id="displayTodayRate">₹<?php echo esc_html( $rate_formatted ); ?> <span>/ Gram</span></div>
+						<div class="rate-value" id="displayTodayRate">₹<?php echo esc_html( $rate_formatted ); ?> <span data-i18n="rate_unit_gram"><?php echo esc_html( $aq_t( 'rate_unit_gram' ) ); ?></span></div>
 						<p class="rate-date-clean">
-							Applicable Date: <?php echo esc_html( $rate_date_disp ); ?><?php echo $rate_time_disp ? ' &bull; Updated ' . esc_html( $rate_time_disp ) : ''; ?>
+							<span data-i18n="rate_applicable"><?php echo esc_html( $aq_t( 'rate_applicable' ) ); ?></span> <?php echo esc_html( $rate_date_disp ); ?><?php if ( $rate_time_disp ) : ?> &bull; <span data-i18n="rate_updated"><?php echo esc_html( $aq_t( 'rate_updated' ) ); ?></span> <?php echo esc_html( $rate_time_disp ); ?><?php endif; ?>
 						</p>
 					<?php else : ?>
-						<div class="rate-unavailable" id="displayTodayRate">Gold Rate Currently Unavailable</div>
-						<p class="rate-date-clean">Please check back shortly or contact your nearest branch.</p>
+						<div class="rate-unavailable" id="displayTodayRate" data-i18n="rate_unavailable"><?php echo esc_html( $aq_t( 'rate_unavailable' ) ); ?></div>
+						<p class="rate-date-clean" data-i18n="rate_unavailable_sub"><?php echo esc_html( $aq_t( 'rate_unavailable_sub' ) ); ?></p>
 					<?php endif; ?>
 
-					<a href="#calculator" class="btn btn-pink">Calculate Your Gold Value &rsaquo;</a>
+					<a href="#calculator" class="btn btn-pink" data-i18n="rate_cta"><?php echo esc_html( $aq_t( 'rate_cta' ) ); ?></a>
 				</div>
 			</div>
 
@@ -296,11 +307,11 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 						<span class="rate-feature-icon-white" aria-hidden="true">
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>
 						</span>
-						<span class="rate-pill-tag">PRECISION WEIGHING</span>
+						<span class="rate-pill-tag" data-i18n="rate_f1_tag"><?php echo esc_html( $aq_t( 'rate_f1_tag' ) ); ?></span>
 					</div>
-					<h3>Honest Valuation for Every Gram of Your Gold</h3>
-					<p>
-						Whether you are selling antique ornaments, broken jewellery, or gold coins, our specialists weigh and verify your gold right in front of you with complete clarity.
+					<h3 data-i18n="rate_f1_title"><?php echo esc_html( $aq_t( 'rate_f1_title' ) ); ?></h3>
+					<p data-i18n="rate_f1_desc">
+						<?php echo esc_html( $aq_t( 'rate_f1_desc' ) ); ?>
 					</p>
 				</div>
 
@@ -309,10 +320,10 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 						<span class="rate-feature-icon-white" aria-hidden="true">
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
 						</span>
-						<span class="rate-pill-tag">TRANSPARENT PRICING</span>
+						<span class="rate-pill-tag" data-i18n="rate_f2_tag"><?php echo esc_html( $aq_t( 'rate_f2_tag' ) ); ?></span>
 					</div>
-					<h3>Zero Hidden Charges</h3>
-					<p>Clear per-gram calculation based on today's published rate.</p>
+					<h3 data-i18n="rate_f2_title"><?php echo esc_html( $aq_t( 'rate_f2_title' ) ); ?></h3>
+					<p data-i18n="rate_f2_desc"><?php echo esc_html( $aq_t( 'rate_f2_desc' ) ); ?></p>
 				</div>
 
 				<div class="rate-feature-card">
@@ -320,10 +331,10 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 						<span class="rate-feature-icon-white" aria-hidden="true">
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
 						</span>
-						<span class="rate-pill-tag">BRANCH ASSURANCE</span>
+						<span class="rate-pill-tag" data-i18n="rate_f3_tag"><?php echo esc_html( $aq_t( 'rate_f3_tag' ) ); ?></span>
 					</div>
-					<h3>In-Person Verification</h3>
-					<p>Purity &amp; final purchase value confirmed transparently at our branch.</p>
+					<h3 data-i18n="rate_f3_title"><?php echo esc_html( $aq_t( 'rate_f3_title' ) ); ?></h3>
+					<p data-i18n="rate_f3_desc"><?php echo esc_html( $aq_t( 'rate_f3_desc' ) ); ?></p>
 				</div>
 			</div>
 
@@ -331,15 +342,15 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 			<div class="rate-benefit-strip">
 				<div class="rate-benefit-item">
 					<span class="rate-benefit-dot" aria-hidden="true">&#10003;</span>
-					<span>100% Transparent Market Rate</span>
+					<span data-i18n="rate_strip_1"><?php echo esc_html( $aq_t( 'rate_strip_1' ) ); ?></span>
 				</div>
 				<div class="rate-benefit-item">
 					<span class="rate-benefit-dot" aria-hidden="true">&#10003;</span>
-					<span>Open &amp; Accurate Weighing</span>
+					<span data-i18n="rate_strip_2"><?php echo esc_html( $aq_t( 'rate_strip_2' ) ); ?></span>
 				</div>
 				<div class="rate-benefit-item">
 					<span class="rate-benefit-dot" aria-hidden="true">&#10003;</span>
-					<span>Direct Branch Inspection</span>
+					<span data-i18n="rate_strip_3"><?php echo esc_html( $aq_t( 'rate_strip_3' ) ); ?></span>
 				</div>
 			</div>
 		</div>
@@ -354,8 +365,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D6AD55" stroke-width="1.8"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg>
 					<span></span>
 				</div>
-				<h2>Gold Calculator</h2>
-				<p class="section-subtitle-italic">Know the Value of Your Gold Instantly</p>
+				<h2 data-i18n="calc_heading"><?php echo esc_html( $aq_t( 'calc_heading' ) ); ?></h2>
+				<p class="section-subtitle-italic" data-i18n="calc_subtitle"><?php echo esc_html( $aq_t( 'calc_subtitle' ) ); ?></p>
 			</div>
 
 			<div class="calculator-grid">
@@ -367,11 +378,11 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 								<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-1.webp' . $img_ver ); ?>" alt="" width="60" height="60" loading="lazy" decoding="async">
 							</div>
 							<div class="calc-rate-text">
-								<span class="calc-rate-title">TODAY'S GOLD RATE</span>
+								<span class="calc-rate-title" data-i18n="rate_label"><?php echo esc_html( $aq_t( 'rate_label' ) ); ?></span>
 								<?php if ( $rate_available ) : ?>
-									<strong class="calc-rate-amount">₹<?php echo esc_html( $rate_formatted ); ?> / Gram</strong>
+									<strong class="calc-rate-amount">₹<?php echo esc_html( $rate_formatted ); ?> <span data-i18n="rate_unit_gram"><?php echo esc_html( $aq_t( 'rate_unit_gram' ) ); ?></span></strong>
 								<?php else : ?>
-									<strong class="calc-rate-unavailable">Gold Rate Currently Unavailable</strong>
+									<strong class="calc-rate-unavailable" data-i18n="rate_unavailable"><?php echo esc_html( $aq_t( 'rate_unavailable' ) ); ?></strong>
 								<?php endif; ?>
 							</div>
 							<div class="calc-banner-bangles" aria-hidden="true">
@@ -384,15 +395,16 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 								<span class="field-icon-badge" aria-hidden="true">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>
 								</span>
-								Enter Gold Weight (in grams)
+								<span data-i18n="calc_enter_weight"><?php echo esc_html( $aq_t( 'calc_enter_weight' ) ); ?></span>
 							</label>
 							<div class="input-with-unit">
 								<input type="number" id="calcGoldWeight" min="0.01" max="100000" step="0.01"
-									placeholder="e.g. 10 or 12.50"
+									data-i18n-placeholder="calc_weight_ph"
+									placeholder="<?php echo esc_attr( $aq_t( 'calc_weight_ph' ) ); ?>"
 									<?php echo $rate_available ? '' : 'disabled'; ?> />
 								<span class="unit-badge">
 									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>
-									Grams
+									<span data-i18n="calc_unit_grams"><?php echo esc_html( $aq_t( 'calc_unit_grams' ) ); ?></span>
 								</span>
 							</div>
 							<p class="field-error" id="calcWeightError" role="alert"></p>
@@ -404,45 +416,45 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 									<span class="row-icon-badge" aria-hidden="true">
 										<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>
 									</span>
-									Today's Gold Rate
+									<span data-i18n="calc_row_rate"><?php echo esc_html( $aq_t( 'calc_row_rate' ) ); ?></span>
 								</span>
-								<strong id="calcRateDisplay"><?php echo $rate_available ? '₹' . esc_html( $rate_formatted ) . ' / g' : 'Unavailable'; ?></strong>
+								<strong id="calcRateDisplay"><?php echo $rate_available ? '₹' . esc_html( $rate_formatted ) . ' ' . esc_html( $aq_t( 'rate_unit_g' ) ) : esc_html( $aq_t( 'unavailable_short' ) ); ?></strong>
 							</div>
 							<div class="breakdown-row">
 								<span class="row-label-wrap">
 									<span class="row-icon-badge" aria-hidden="true">
 										<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
 									</span>
-									Entered Weight
+									<span data-i18n="calc_row_weight"><?php echo esc_html( $aq_t( 'calc_row_weight' ) ); ?></span>
 								</span>
-								<strong id="calcWeightDisplay">0 g</strong>
+								<strong id="calcWeightDisplay">0 <?php echo esc_html( $aq_t( 'unit_g_short' ) ); ?></strong>
 							</div>
 							<div class="breakdown-row">
 								<span class="row-label-wrap">
 									<span class="row-icon-badge" aria-hidden="true">
 										<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
 									</span>
-									Purity &amp; Deductions
+									<span data-i18n="calc_row_purity"><?php echo esc_html( $aq_t( 'calc_row_purity' ) ); ?></span>
 								</span>
-								<span>Confirmed at branch inspection</span>
+								<span data-i18n="calc_row_purity_val"><?php echo esc_html( $aq_t( 'calc_row_purity_val' ) ); ?></span>
 							</div>
-							<div class="breakdown-total">
+							<div class="breakdown-total" id="calcEstimatedRow" hidden>
 								<span>
 									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 										<ellipse cx="12" cy="7" rx="7" ry="3" fill="#D6AD55" stroke="#8C6715" stroke-width="1.2"/>
 										<path d="M5 7v5c0 1.66 3.13 3 7 3s7-1.34 7-3V7" fill="#E5C57B" stroke="#8C6715" stroke-width="1.2"/>
 										<path d="M5 12v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5" fill="#C99D3E" stroke="#8C6715" stroke-width="1.2"/>
 									</svg>
-									Estimated Total
+									<span data-i18n="calc_row_est"><?php echo esc_html( $aq_t( 'calc_row_est' ) ); ?></span>
 								</span>
-								<strong id="calcEstimatedTotal">₹0</strong>
+								<strong id="calcEstimatedTotal"></strong>
 							</div>
 						</div>
 					</div>
 
 					<p class="calc-disclaimer">
 						<span class="disclaimer-icon" aria-hidden="true">i</span>
-						<span><strong>Disclaimer:</strong> This is an estimated calculation based on today's rate. The final purchase amount will be confirmed after physical gold inspection and purity verification at your selected branch.</span>
+						<span><strong data-i18n="calc_disclaimer_lbl"><?php echo esc_html( $aq_t( 'calc_disclaimer_lbl' ) ); ?></strong> <span data-i18n="calc_disclaimer_text"><?php echo esc_html( $aq_t( 'calc_disclaimer_text' ) ); ?></span></span>
 					</p>
 				</div>
 
@@ -453,8 +465,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-3.webp' . $img_ver ); ?>" alt="" width="60" height="60" loading="lazy" decoding="async">
 						</div>
 						<div class="inquiry-header-text">
-							<h3>Sell Gold Inquiry Form</h3>
-							<span>Instant valuation &amp; branch confirmation</span>
+							<h3 data-i18n="form_title"><?php echo esc_html( $aq_t( 'form_title' ) ); ?></h3>
+							<span data-i18n="form_subtitle"><?php echo esc_html( $aq_t( 'form_subtitle' ) ); ?></span>
 						</div>
 					</div>
 
@@ -465,9 +477,9 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
 									</span>
-									Customer Name <span class="req">*</span>
+									<span data-i18n="field_name"><?php echo esc_html( $aq_t( 'field_name' ) ); ?></span> <span class="req">*</span>
 								</label>
-								<input type="text" id="inquiryName" name="customer_name" required placeholder="Enter your full name" autocomplete="name" />
+								<input type="text" id="inquiryName" name="customer_name" required data-i18n-placeholder="field_name_ph" placeholder="<?php echo esc_attr( $aq_t( 'field_name_ph' ) ); ?>" autocomplete="name" />
 								<p class="field-error" id="errName"></p>
 							</div>
 							<div class="form-row">
@@ -475,9 +487,9 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
 									</span>
-									Mobile Number <span class="req">*</span>
+									<span data-i18n="field_mobile"><?php echo esc_html( $aq_t( 'field_mobile' ) ); ?></span> <span class="req">*</span>
 								</label>
-								<input type="tel" id="inquiryMobile" name="mobile_number" required inputmode="numeric" maxlength="14" pattern="[0-9]{10}" placeholder="10-digit mobile number (e.g. 9876543210)" autocomplete="tel" />
+								<input type="tel" id="inquiryMobile" name="mobile_number" required inputmode="numeric" maxlength="14" pattern="[0-9]{10}" data-i18n-placeholder="field_mobile_ph" placeholder="<?php echo esc_attr( $aq_t( 'field_mobile_ph' ) ); ?>" autocomplete="tel" />
 								<p class="field-error" id="errMobile"></p>
 							</div>
 						</div>
@@ -488,7 +500,7 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>
 									</span>
-									Gold Weight (grams) <span class="req">*</span>
+									<span data-i18n="field_weight"><?php echo esc_html( $aq_t( 'field_weight' ) ); ?></span> <span class="req">*</span>
 								</label>
 								<input type="number" id="inquiryWeight" name="gold_weight" step="0.01" min="0.01" required placeholder="0.00" />
 								<p class="field-error" id="errWeight"></p>
@@ -498,35 +510,35 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>
 									</span>
-									Today's Gold Rate
+									<span data-i18n="field_rate"><?php echo esc_html( $aq_t( 'field_rate' ) ); ?></span>
 								</label>
 								<input type="text" id="inquiryRateReadonly" readonly
-									value="<?php echo $rate_available ? '₹' . esc_attr( $rate_formatted ) . ' / g' : 'Unavailable'; ?>" />
+									value="<?php echo $rate_available ? '₹' . esc_attr( $rate_formatted ) . ' ' . esc_attr( $aq_t( 'rate_unit_g' ) ) : esc_attr( $aq_t( 'unavailable_short' ) ); ?>" />
 							</div>
 						</div>
 
 						<div class="form-row-split">
-							<div class="form-row">
+							<div class="form-row" hidden>
 								<label for="inquiryTotalReadonly" class="icon-label">
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M11 12l4 5"/></svg>
 									</span>
-									Estimated Total Amount
+									<span data-i18n="calc_row_est"><?php echo esc_html( $aq_t( 'calc_row_est' ) ); ?></span>
 								</label>
-								<input type="text" id="inquiryTotalReadonly" readonly value="₹0" />
+								<input type="text" id="inquiryTotalReadonly" readonly value="" />
 							</div>
 							<div class="form-row">
 								<label for="inquiryBranch" class="icon-label">
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 									</span>
-									Select Preferred Branch <span class="req">*</span>
+									<span data-i18n="field_branch"><?php echo esc_html( $aq_t( 'field_branch' ) ); ?></span> <span class="req">*</span>
 								</label>
 								<select id="inquiryBranch" name="branch_id" required>
-									<option value="">-- Choose Branch --</option>
+									<option value="" data-i18n="field_branch_opt"><?php echo esc_html( $aq_t( 'field_branch_opt' ) ); ?></option>
 									<?php foreach ( $branches as $branch ) : ?>
-										<option value="<?php echo esc_attr( $branch->id ); ?>">
-											<?php echo esc_html( $branch->branch_name ); ?>
+										<option value="<?php echo esc_attr( $branch->id ); ?>" data-branch-raw="<?php echo esc_attr( $branch->branch_name ); ?>">
+											<?php echo esc_html( $aq_branch_name( $branch->branch_name ) ); ?>
 										</option>
 									<?php endforeach; ?>
 								</select>
@@ -536,23 +548,29 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 
 						<div class="form-feedback" id="inquiryFormError" role="alert" hidden></div>
 
-						<button type="submit" class="btn btn-rose btn-full" id="inquirySubmitBtn" <?php echo $rate_available ? '' : 'disabled'; ?>>
-							Submit Inquiry &rsaquo;
+						<button type="submit" class="btn btn-rose btn-full" id="inquirySubmitBtn" data-i18n="btn_submit" <?php echo $rate_available ? '' : 'disabled'; ?>>
+							<?php echo esc_html( $aq_t( 'btn_submit' ) ); ?>
 						</button>
 					</form>
 
 					<!-- Success State -->
 					<div class="inquiry-success" id="inquirySuccessBox" hidden>
-						<div class="success-badge">INQUIRY SUBMITTED</div>
-						<h4>Thank You! Your Inquiry is Registered</h4>
+						<div class="success-badge" data-i18n="success_badge"><?php echo esc_html( $aq_t( 'success_badge' ) ); ?></div>
+						<h4 data-i18n="success_title"><?php echo esc_html( $aq_t( 'success_title' ) ); ?></h4>
 						<p id="inquirySuccessMsg"></p>
 						<div class="success-summary">
-							<div><span>Reference:</span> <strong id="successRef"></strong></div>
-							<div><span>Branch:</span> <strong id="successBranch"></strong></div>
-							<div><span>Estimated Total:</span> <strong id="successTotal"></strong></div>
+							<div><span data-i18n="success_lbl_name"><?php echo esc_html( $aq_t( 'success_lbl_name' ) ); ?></span> <strong id="successName"></strong></div>
+							<div><span data-i18n="success_lbl_ref"><?php echo esc_html( $aq_t( 'success_lbl_ref' ) ); ?></span> <strong id="successRef"></strong></div>
+							<div><span data-i18n="success_lbl_weight"><?php echo esc_html( $aq_t( 'success_lbl_weight' ) ); ?></span> <strong id="successWeight"></strong></div>
+							<div><span data-i18n="success_lbl_rate"><?php echo esc_html( $aq_t( 'success_lbl_rate' ) ); ?></span> <strong id="successRate"></strong></div>
+							<div><span data-i18n="success_lbl_total"><?php echo esc_html( $aq_t( 'success_lbl_total' ) ); ?></span> <strong id="successTotal"></strong></div>
+							<div><span data-i18n="success_lbl_branch"><?php echo esc_html( $aq_t( 'success_lbl_branch' ) ); ?></span> <strong id="successBranch"></strong></div>
 						</div>
-						<button type="button" class="btn btn-pink btn-full" id="newInquiryBtn">
-							Calculate Another Weight
+						<p class="calc-disclaimer" style="margin-bottom:14px;" data-i18n="success_note">
+							<?php echo esc_html( $aq_t( 'success_note' ) ); ?>
+						</p>
+						<button type="button" class="btn btn-pink btn-full" id="newInquiryBtn" data-i18n="btn_new_inquiry">
+							<?php echo esc_html( $aq_t( 'btn_new_inquiry' ) ); ?>
 						</button>
 					</div>
 				</div>
@@ -569,18 +587,18 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 				</div>
 				<div class="ornate-divider" aria-hidden="true">
 					<span></span>
-					<span class="section-eyebrow" style="margin-bottom:0;">SIMPLE &amp; TRANSPARENT</span>
+					<span class="section-eyebrow" style="margin-bottom:0;" data-i18n="process_eyebrow"><?php echo esc_html( $aq_t( 'process_eyebrow' ) ); ?></span>
 					<span></span>
 				</div>
-				<h2>How It Works</h2>
-				<p class="section-subtitle-italic">Four simple steps from checking today's gold rate to receiving your payment.</p>
+				<h2 data-i18n="process_heading"><?php echo esc_html( $aq_t( 'process_heading' ) ); ?></h2>
+				<p class="section-subtitle-italic" data-i18n="process_subtitle"><?php echo esc_html( $aq_t( 'process_subtitle' ) ); ?></p>
 			</div>
 
 			<div class="process-grid">
 				<div class="process-card">
 					<div class="step-photo">
-						<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-1.webp' . $img_ver ); ?>"
-							alt="Check Today's Gold Rate" width="600" height="338" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $theme_uri . '/assets/images/step-1.webp' . $img_ver ); ?>"
+							alt="AL QIYAMAH GOLD" width="800" height="880" loading="lazy" decoding="async">
 					</div>
 					<div class="step-head">
 						<span class="step-num">01</span>
@@ -588,13 +606,13 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
 						</span>
 					</div>
-					<h3>Check Today's Gold Rate</h3>
-					<p>View our live daily gold buying rate updated directly by our administration.</p>
+					<h3 data-i18n="step_1_title"><?php echo esc_html( $aq_t( 'step_1_title' ) ); ?></h3>
+					<p data-i18n="step_1_desc"><?php echo esc_html( $aq_t( 'step_1_desc' ) ); ?></p>
 				</div>
 				<div class="process-card">
 					<div class="step-photo">
-						<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-3.webp' . $img_ver ); ?>"
-							alt="Calculate Gold Value" width="600" height="338" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $theme_uri . '/assets/images/step-2.webp' . $img_ver ); ?>"
+							alt="AL QIYAMAH GOLD" width="800" height="960" loading="lazy" decoding="async">
 					</div>
 					<div class="step-head">
 						<span class="step-num">02</span>
@@ -602,13 +620,13 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
 						</span>
 					</div>
-					<h3>Calculate Gold Value</h3>
-					<p>Enter your gold weight in grams to instantly see your estimated total in Indian Rupees.</p>
+					<h3 data-i18n="step_2_title"><?php echo esc_html( $aq_t( 'step_2_title' ) ); ?></h3>
+					<p data-i18n="step_2_desc"><?php echo esc_html( $aq_t( 'step_2_desc' ) ); ?></p>
 				</div>
 				<div class="process-card">
 					<div class="step-photo">
-						<img src="<?php echo esc_url( $theme_uri . '/assets/images/jewel-5.webp' . $img_ver ); ?>"
-							alt="Visit Branch or Contact Us" width="600" height="338" loading="lazy" decoding="async">
+						<img src="<?php echo esc_url( $theme_uri . '/assets/images/step-3.webp' . $img_ver ); ?>"
+							alt="AL QIYAMAH GOLD" width="800" height="920" loading="lazy" decoding="async">
 					</div>
 					<div class="step-head">
 						<span class="step-num">03</span>
@@ -616,13 +634,13 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 						</span>
 					</div>
-					<h3>Visit Branch or Contact Us</h3>
-					<p>Select your preferred branch, submit your inquiry, and bring your old gold for inspection.</p>
+					<h3 data-i18n="step_3_title"><?php echo esc_html( $aq_t( 'step_3_title' ) ); ?></h3>
+					<p data-i18n="step_3_desc"><?php echo esc_html( $aq_t( 'step_3_desc' ) ); ?></p>
 				</div>
 				<div class="process-card">
 					<div class="step-photo">
 						<img src="<?php echo esc_url( $theme_uri . '/assets/images/old-gold-cash-banner.webp' . $img_ver ); ?>"
-							alt="Receive Payment" width="600" height="338" loading="lazy" decoding="async">
+							alt="AL QIYAMAH GOLD" width="600" height="338" loading="lazy" decoding="async">
 					</div>
 					<div class="step-head">
 						<span class="step-num">04</span>
@@ -630,8 +648,8 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5h12"/><path d="M6 10h12"/><path d="M9 5c3.5 0 5 1.8 5 4.5S12.5 14 9 14l6 6"/></svg>
 						</span>
 					</div>
-					<h3>Receive Payment</h3>
-					<p>After transparent physical verification at our branch, receive your confirmed payment promptly.</p>
+					<h3 data-i18n="step_4_title"><?php echo esc_html( $aq_t( 'step_4_title' ) ); ?></h3>
+					<p data-i18n="step_4_desc"><?php echo esc_html( $aq_t( 'step_4_desc' ) ); ?></p>
 				</div>
 			</div>
 		</div>
@@ -646,11 +664,11 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 				</div>
 				<div class="ornate-divider" aria-hidden="true">
 					<span></span>
-					<span class="section-eyebrow" style="margin-bottom:0;">VISIT US</span>
+					<span class="section-eyebrow" style="margin-bottom:0;" data-i18n="branches_eyebrow"><?php echo esc_html( $aq_t( 'branches_eyebrow' ) ); ?></span>
 					<span></span>
 				</div>
-				<h2>Our Branches</h2>
-				<p class="section-subtitle-italic">Choose your nearest Al Qiyamah Gold branch for physical gold inspection and verification.</p>
+				<h2 data-i18n="branches_heading"><?php echo esc_html( $aq_t( 'branches_heading' ) ); ?></h2>
+				<p class="section-subtitle-italic" data-i18n="branches_subtitle"><?php echo esc_html( $aq_t( 'branches_subtitle' ) ); ?></p>
 			</div>
 
 			<div class="branches-grid">
@@ -667,34 +685,34 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 										<circle cx="12" cy="10" r="3"/>
 									</svg>
 								</span>
-								<h3><?php echo esc_html( $branch->branch_name ); ?></h3>
+								<h3 data-branch-raw="<?php echo esc_attr( $branch->branch_name ); ?>"><?php echo esc_html( $aq_branch_name( $branch->branch_name ) ); ?></h3>
 							</div>
 
 							<div class="branch-body">
 								<?php if ( ! empty( $branch->address_line ) ) : ?>
-									<p class="branch-location"><strong>Location:</strong> <?php echo esc_html( $branch->address_line ); ?></p>
+									<p class="branch-location"><strong data-i18n="branch_loc_lbl"><?php echo esc_html( $aq_t( 'branch_loc_lbl' ) ); ?></strong> <span data-branch-addr-raw="<?php echo esc_attr( $branch->address_line ); ?>"><?php echo esc_html( $aq_branch_addr( $branch->address_line ) ); ?></span></p>
 								<?php endif; ?>
 
 								<?php if ( ! empty( $branch->contact_number ) ) : ?>
-									<p class="branch-phone"><strong>Contact:</strong> <?php echo esc_html( $branch->contact_number ); ?></p>
+									<p class="branch-phone"><strong data-i18n="branch_contact_lbl"><?php echo esc_html( $aq_t( 'branch_contact_lbl' ) ); ?></strong> <?php echo esc_html( $branch->contact_number ); ?></p>
 								<?php endif; ?>
 							</div>
 						</div>
 
 						<div class="branch-actions">
 							<?php if ( ! empty( $branch->map_url ) ) : ?>
-								<a href="<?php echo esc_url( $branch->map_url ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-pink btn-sm">
-									Get Directions
+								<a href="<?php echo esc_url( $branch->map_url ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-pink btn-sm" data-i18n="branch_btn_dir">
+									<?php echo esc_html( $aq_t( 'branch_btn_dir' ) ); ?>
 								</a>
 							<?php endif; ?>
 
 							<?php if ( strlen( $phone_digits ) >= 10 ) : ?>
-								<a href="tel:<?php echo esc_attr( $phone_digits ); ?>" class="btn btn-outline-rose btn-sm">
-									Contact
+								<a href="tel:<?php echo esc_attr( $phone_digits ); ?>" class="btn btn-outline-rose btn-sm" data-i18n="branch_btn_contact">
+									<?php echo esc_html( $aq_t( 'branch_btn_contact' ) ); ?>
 								</a>
 							<?php else : ?>
-								<a href="#contact" class="btn btn-outline-rose btn-sm">
-									Contact
+								<a href="#contact" class="btn btn-outline-rose btn-sm" data-i18n="branch_btn_contact">
+									<?php echo esc_html( $aq_t( 'branch_btn_contact' ) ); ?>
 								</a>
 							<?php endif; ?>
 						</div>
@@ -708,15 +726,15 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 	<section class="contact-section" id="contact">
 		<div class="container">
 			<div class="section-header">
-				<span class="section-eyebrow">GET IN TOUCH</span>
-				<h2>Contact Al Qiyamah Gold</h2>
-				<p>Reach out to our team for today's gold rate, pledged jewellery release guidance, or branch directions.</p>
+				<span class="section-eyebrow" data-i18n="contact_eyebrow"><?php echo esc_html( $aq_t( 'contact_eyebrow' ) ); ?></span>
+				<h2 data-i18n="contact_heading"><?php echo esc_html( $aq_t( 'contact_heading' ) ); ?></h2>
+				<p data-i18n="contact_subtitle"><?php echo esc_html( $aq_t( 'contact_subtitle' ) ); ?></p>
 			</div>
 
 			<div class="contact-grid">
 				<div class="contact-info-card">
-					<h3>Direct Business Contacts</h3>
-					<p class="contact-lead">Speak directly with our branch specialists for transparent old gold valuation.</p>
+					<h3 data-i18n="contact_card_title"><?php echo esc_html( $aq_t( 'contact_card_title' ) ); ?></h3>
+					<p class="contact-lead" data-i18n="contact_card_lead"><?php echo esc_html( $aq_t( 'contact_card_lead' ) ); ?></p>
 
 					<?php if ( ! empty( $contact_lines ) ) : ?>
 						<ul class="contact-card-list">
@@ -738,23 +756,23 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 
 					<?php if ( ! empty( $settings['admin_email'] ) ) : ?>
 						<div class="contact-email-box">
-							<strong>Email:</strong>
+							<strong data-i18n="contact_email_lbl"><?php echo esc_html( $aq_t( 'contact_email_lbl' ) ); ?></strong>
 							<a href="mailto:<?php echo esc_attr( $settings['admin_email'] ); ?>"><?php echo esc_html( $settings['admin_email'] ); ?></a>
 						</div>
 					<?php endif; ?>
 				</div>
 
 				<div class="contact-cta-card">
-					<span class="info-tag">SELL OLD GOLD</span>
-					<h3>Ready to Value Your Gold?</h3>
-					<p>
-						Use our instant calculator to estimate your gold value at today's rate and submit your inquiry directly to your preferred branch.
+					<span class="info-tag" data-i18n="contact_cta_tag"><?php echo esc_html( $aq_t( 'contact_cta_tag' ) ); ?></span>
+					<h3 data-i18n="contact_cta_title"><?php echo esc_html( $aq_t( 'contact_cta_title' ) ); ?></h3>
+					<p data-i18n="contact_cta_desc">
+						<?php echo esc_html( $aq_t( 'contact_cta_desc' ) ); ?>
 					</p>
 					<div class="contact-cta-actions">
-						<a href="#calculator" class="btn btn-pink">Open Gold Calculator &amp; Form</a>
+						<a href="#calculator" class="btn btn-pink" data-i18n="contact_cta_btn1"><?php echo esc_html( $aq_t( 'contact_cta_btn1' ) ); ?></a>
 						<?php if ( $wa_digits ) : ?>
-							<a href="<?php echo esc_url( 'https://wa.me/' . rawurlencode( $wa_digits ) ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-rose">
-								Chat on WhatsApp
+							<a href="<?php echo esc_url( 'https://wa.me/' . rawurlencode( $wa_digits ) ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-rose" data-i18n="contact_cta_btn2">
+								<?php echo esc_html( $aq_t( 'contact_cta_btn2' ) ); ?>
 							</a>
 						<?php endif; ?>
 					</div>

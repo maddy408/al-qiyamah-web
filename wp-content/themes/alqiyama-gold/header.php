@@ -16,51 +16,69 @@ if ( ! defined( 'ABSPATH' ) ) {
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
+<?php
+$aq_lang = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
+$aq_t    = function ( $key ) use ( $aq_lang ) {
+	return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::t( $key, $aq_lang ) : $key;
+};
+?>
 <div class="top-promo-bar">
 	<div class="container top-promo-inner">
-		<span>AL QIYAMAH GOLD &bull; TRUST IS OUR TREASURE</span>
-		<span>Surandai &bull; Sankarankovil &bull; Kadayanallur &bull; Alangulam</span>
+		<span data-i18n="promo_brand"><?php echo esc_html( $aq_t( 'promo_brand' ) ); ?></span>
+		<span data-i18n="promo_branches"><?php echo esc_html( $aq_t( 'promo_branches' ) ); ?></span>
 	</div>
 </div>
 
 <header class="site-header" id="top">
 	<div class="container header-inner">
-		<a href="#top" class="brand-logo" aria-label="Al Qiyamah Gold Home">
+		<a href="#top" class="brand-logo" aria-label="AL QIYAMAH GOLD">
 			<span class="brand-logo-wrap">
 				<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo.webp' ); ?>"
-					alt="Al Qiyamah Gold Logo"
+					alt="AL QIYAMAH GOLD"
 					width="48" height="48" decoding="async" class="brand-logo-img">
 			</span>
 			<span class="brand-text">
 				<span class="brand-name">AL QIYAMAH GOLD</span>
-				<span class="brand-tag">TRUST IS OUR TREASURE</span>
+				<span class="brand-tag" data-i18n="brand_tagline"><?php echo esc_html( $aq_t( 'brand_tagline' ) ); ?></span>
 			</span>
 		</a>
 
 		<nav class="desktop-nav" aria-label="Primary Navigation">
-			<a href="#about-us" class="nav-pill-active">About Us</a>
-			<a href="#gold-rate">Today's Rate</a>
-			<a href="#calculator">Calculator</a>
-			<a href="#process">How It Works</a>
-			<a href="#branches">Branches</a>
-			<a href="#contact">Contact</a>
-			<a href="#calculator" class="nav-cta">Sell Gold Now <span class="cta-arrow" aria-hidden="true">&rsaquo;</span></a>
+			<a href="#about-us" class="nav-pill-active" data-i18n="nav_about"><?php echo esc_html( $aq_t( 'nav_about' ) ); ?></a>
+			<a href="#gold-rate" data-i18n="nav_rate"><?php echo esc_html( $aq_t( 'nav_rate' ) ); ?></a>
+			<a href="#calculator" data-i18n="nav_calculator"><?php echo esc_html( $aq_t( 'nav_calculator' ) ); ?></a>
+			<a href="#process" data-i18n="nav_process"><?php echo esc_html( $aq_t( 'nav_process' ) ); ?></a>
+			<a href="#branches" data-i18n="nav_branches"><?php echo esc_html( $aq_t( 'nav_branches' ) ); ?></a>
+			<a href="#contact" data-i18n="nav_contact"><?php echo esc_html( $aq_t( 'nav_contact' ) ); ?></a>
+
+			<div class="lang-switcher" role="group" data-i18n-aria="lang_switcher_aria" aria-label="<?php echo esc_attr( $aq_t( 'lang_switcher_aria' ) ); ?>">
+				<button type="button" class="lang-btn <?php echo 'en' === $aq_lang ? 'is-active' : ''; ?>" data-lang="en" aria-pressed="<?php echo 'en' === $aq_lang ? 'true' : 'false'; ?>">English</button>
+				<button type="button" class="lang-btn <?php echo 'ta' === $aq_lang ? 'is-active' : ''; ?>" data-lang="ta" aria-pressed="<?php echo 'ta' === $aq_lang ? 'true' : 'false'; ?>">தமிழ்</button>
+			</div>
+
+			<a href="#calculator" class="nav-cta"><span data-i18n="nav_cta"><?php echo esc_html( $aq_t( 'nav_cta' ) ); ?></span> <span class="cta-arrow" aria-hidden="true">&rsaquo;</span></a>
 		</nav>
 
-		<button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
-			<span></span><span></span><span></span>
-		</button>
+		<div class="header-mobile-controls">
+			<div class="lang-switcher lang-switcher--mobile" role="group" data-i18n-aria="lang_switcher_aria" aria-label="<?php echo esc_attr( $aq_t( 'lang_switcher_aria' ) ); ?>">
+				<button type="button" class="lang-btn <?php echo 'en' === $aq_lang ? 'is-active' : ''; ?>" data-lang="en" aria-pressed="<?php echo 'en' === $aq_lang ? 'true' : 'false'; ?>">English</button>
+				<button type="button" class="lang-btn <?php echo 'ta' === $aq_lang ? 'is-active' : ''; ?>" data-lang="ta" aria-pressed="<?php echo 'ta' === $aq_lang ? 'true' : 'false'; ?>">தமிழ்</button>
+			</div>
+			<button class="mobile-menu-btn" id="mobileMenuBtn" data-i18n-aria="menu_open_aria" aria-label="<?php echo esc_attr( $aq_t( 'menu_open_aria' ) ); ?>" aria-expanded="false" aria-controls="mobileDrawer">
+				<span></span><span></span><span></span>
+			</button>
+		</div>
 	</div>
 
 	<div class="mobile-drawer" id="mobileDrawer" hidden>
 		<nav aria-label="Mobile Navigation">
-			<a href="#about-us">About Us</a>
-			<a href="#gold-rate">Today's Rate</a>
-			<a href="#calculator">Gold Calculator</a>
-			<a href="#process">How to Sell</a>
-			<a href="#branches">Our Branches</a>
-			<a href="#contact">Contact Us</a>
-			<a href="#calculator" class="btn btn-gold mobile-drawer-cta">Calculate Gold Value</a>
+			<a href="#about-us" data-i18n="nav_about"><?php echo esc_html( $aq_t( 'nav_about' ) ); ?></a>
+			<a href="#gold-rate" data-i18n="nav_rate"><?php echo esc_html( $aq_t( 'nav_rate' ) ); ?></a>
+			<a href="#calculator" data-i18n="mobile_nav_calc"><?php echo esc_html( $aq_t( 'mobile_nav_calc' ) ); ?></a>
+			<a href="#process" data-i18n="mobile_nav_process"><?php echo esc_html( $aq_t( 'mobile_nav_process' ) ); ?></a>
+			<a href="#branches" data-i18n="mobile_nav_branches"><?php echo esc_html( $aq_t( 'mobile_nav_branches' ) ); ?></a>
+			<a href="#contact" data-i18n="mobile_nav_contact"><?php echo esc_html( $aq_t( 'mobile_nav_contact' ) ); ?></a>
+			<a href="#calculator" class="btn btn-gold mobile-drawer-cta" data-i18n="mobile_nav_cta"><?php echo esc_html( $aq_t( 'mobile_nav_cta' ) ); ?></a>
 		</nav>
 	</div>
 </header>

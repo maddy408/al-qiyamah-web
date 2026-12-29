@@ -35,32 +35,37 @@ class AlQiyama_Ajax {
 	public static function submit_inquiry() {
 		check_ajax_referer( 'alqiyama_inquiry_nonce', 'nonce' );
 
+		$lang          = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
+		$t             = function ( $key ) use ( $lang ) {
+			return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::t( $key, $lang ) : $key;
+		};
+
 		$customer_name = sanitize_text_field( wp_unslash( $_POST['customer_name'] ?? '' ) );
 		$raw_mobile    = sanitize_text_field( wp_unslash( $_POST['mobile_number'] ?? '' ) );
 		$gold_weight   = isset( $_POST['gold_weight'] ) ? (float) wp_unslash( $_POST['gold_weight'] ) : 0;
 		$branch_id     = isset( $_POST['branch_id'] ) ? (int) wp_unslash( $_POST['branch_id'] ) : 0;
 
 		if ( mb_strlen( $customer_name ) < 2 ) {
-			wp_send_json_error( [ 'message' => 'Please enter your full name.' ], 400 );
+			wp_send_json_error( [ 'message' => $t( 'err_name' ) ], 400 );
 		}
 
 		$mobile_number = self::normalize_indian_mobile( $raw_mobile );
 		if ( false === $mobile_number ) {
-			wp_send_json_error( [ 'message' => 'Please enter a valid 10-digit Indian mobile number.' ], 400 );
+			wp_send_json_error( [ 'message' => $t( 'err_mobile' ) ], 400 );
 		}
 
 		if ( $gold_weight <= 0 || $gold_weight > 100000 ) {
-			wp_send_json_error( [ 'message' => 'Please enter a valid gold weight in grams.' ], 400 );
+			wp_send_json_error( [ 'message' => $t( 'err_weight' ) ], 400 );
 		}
 
 		$today_rate = AlQiyama_DB::get_today_rate();
 		if ( ! $today_rate || (float) $today_rate->rate_per_gram <= 0 ) {
-			wp_send_json_error( [ 'message' => "Today's gold rate is currently unavailable. Please try again later." ], 400 );
+			wp_send_json_error( [ 'message' => $t( 'err_rate_unavail' ) ], 400 );
 		}
 
 		$branch = AlQiyama_DB::get_branch( $branch_id );
 		if ( ! $branch || (int) $branch->is_active !== 1 ) {
-			wp_send_json_error( [ 'message' => 'Please select a valid branch.' ], 400 );
+			wp_send_json_error( [ 'message' => $t( 'err_branch' ) ], 400 );
 		}
 
 		$rate_per_gram   = (float) $today_rate->rate_per_gram;
@@ -119,22 +124,45 @@ class AlQiyama_Ajax {
 		}
 		AlQiyama_DB::update_inquiry_email_status( $inquiry_id, $email_sent ? 'sent' : 'failed' );
 
+		$wa_branch_name = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::branch_name( $branch->branch_name, $lang ) : $branch->branch_name;
+		$wa_weight      = rtrim( rtrim( number_format( $gold_weight, 3, '.', '' ), '0' ), '.' ) . ' ' . $t( 'unit_g_short' );
+
+		if ( 'ta' === $lang ) {
+			$wa_message = implode(
+				"\n",
+				[
+					'பழைய தங்கம் விற்பனை விசாரணை',
+					'',
+					'வாடிக்கையாளர் பெயர்: ' . $customer_name,
+					'கைபேசி எண்: ' . $mobile_number,
+					'தங்கத்தின் எடை: ' . $wa_weight,
+					'இன்றைய தங்க விலை: ₹' . $formatted_rate,
+					'மதிப்பிடப்பட்ட தொகை: ₹' . $formatted_total,
+					'தேர்ந்தெடுக்கப்பட்ட கிளை: ' . $wa_branch_name,
+					'விசாரணை தேதி: ' . $display_date,
+					'விசாரணை எண்: ' . $inquiry_ref,
+				]
+			);
+		} else {
+			$wa_message = $message_body;
+		}
+
 		$wa_number    = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] );
 		$whatsapp_url = $wa_number
-			? 'https://wa.me/' . rawurlencode( $wa_number ) . '?text=' . rawurlencode( $message_body )
+			? 'https://wa.me/' . rawurlencode( $wa_number ) . '?text=' . rawurlencode( $wa_message )
 			: '';
 
 		wp_send_json_success(
 			[
-				'inquiry_ref'     => $inquiry_ref,
-				'formatted_rate'  => '₹' . $formatted_rate,
-				'formatted_total' => '₹' . $formatted_total,
-				'branch_name'     => $branch->branch_name,
-				'email_sent'      => $email_sent,
-				'whatsapp_url'    => $whatsapp_url,
-				'message'         => $email_sent
-					? 'Your inquiry has been saved and sent to our team. Our branch specialist will contact you shortly.'
-					: 'Your inquiry has been saved (Reference: ' . $inquiry_ref . '). Please contact your selected branch directly if needed.',
+				'inquiry_ref'      => $inquiry_ref,
+				'customer_name'    => $customer_name,
+				'formatted_weight' => $wa_weight,
+				'formatted_rate'   => '₹' . $formatted_rate . ' ' . $t( 'rate_unit_g' ),
+				'formatted_total'  => '₹' . $formatted_total,
+				'branch_name'      => $wa_branch_name,
+				'email_sent'       => $email_sent,
+				'whatsapp_url'     => $whatsapp_url,
+				'message'          => $email_sent ? $t( 'ajax_success_sent' ) : $t( 'ajax_success_fb' ),
 			]
 		);
 	}

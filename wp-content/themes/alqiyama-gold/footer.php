@@ -8,6 +8,10 @@ $theme_uri     = get_template_directory_uri();
 $theme_dir     = get_template_directory();
 $bangles_ok    = file_exists( $theme_dir . '/assets/images/footer-bangles.webp' );
 $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp' );
+$aq_lang       = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
+$aq_t          = function ( $key ) use ( $aq_lang ) {
+	return class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::t( $key, $aq_lang ) : $key;
+};
 ?>
 <footer class="site-footer site-footer--luxury">
 	<div class="footer-wave-top" aria-hidden="true">
@@ -38,7 +42,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 				</span>
 				<div>
 					<div class="brand-name footer-brand-name">AL QIYAMAH GOLD</div>
-					<div class="brand-tag footer-brand-tag">TRUST IS OUR TREASURE</div>
+					<div class="brand-tag footer-brand-tag" data-i18n="brand_tagline"><?php echo esc_html( $aq_t( 'brand_tagline' ) ); ?></div>
 				</div>
 			</div>
 
@@ -46,18 +50,18 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 				<span></span><i>&#9670;</i><span></span>
 			</div>
 
-			<p class="footer-desc">
-				Trusted Indian old gold buying specialists offering transparent live market rates, precision weighing, and instant branch valuation.
+			<p class="footer-desc" data-i18n="footer_desc">
+				<?php echo esc_html( $aq_t( 'footer_desc' ) ); ?>
 			</p>
-			<p class="footer-disclaimer">
-				Note: Online calculator estimates are indicative based on today's rate. Final purchase value is confirmed after physical gold inspection and verification at your selected branch.
+			<p class="footer-disclaimer" data-i18n="footer_disclaimer">
+				<?php echo esc_html( $aq_t( 'footer_disclaimer' ) ); ?>
 			</p>
 		</div>
 
 		<div class="footer-links">
 			<div class="footer-pill-heading">
 				<span class="footer-pill-icon" aria-hidden="true">&#9670;</span>
-				<h3>Quick Links</h3>
+				<h3 data-i18n="footer_links_title"><?php echo esc_html( $aq_t( 'footer_links_title' ) ); ?></h3>
 			</div>
 			<ul>
 				<li>
@@ -65,7 +69,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 						<span class="footer-item-icon" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
 						</span>
-						Today's Gold Rate
+						<span data-i18n="footer_link_1"><?php echo esc_html( $aq_t( 'footer_link_1' ) ); ?></span>
 					</a>
 				</li>
 				<li>
@@ -73,7 +77,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 						<span class="footer-item-icon" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
 						</span>
-						Gold Value Calculator
+						<span data-i18n="footer_link_2"><?php echo esc_html( $aq_t( 'footer_link_2' ) ); ?></span>
 					</a>
 				</li>
 				<li>
@@ -81,7 +85,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 						<span class="footer-item-icon" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
 						</span>
-						How to Sell Old Gold
+						<span data-i18n="footer_link_3"><?php echo esc_html( $aq_t( 'footer_link_3' ) ); ?></span>
 					</a>
 				</li>
 				<li>
@@ -89,7 +93,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 						<span class="footer-item-icon" aria-hidden="true">
 							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
 						</span>
-						Our Branches
+						<span data-i18n="footer_link_4"><?php echo esc_html( $aq_t( 'footer_link_4' ) ); ?></span>
 					</a>
 				</li>
 			</ul>
@@ -100,7 +104,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 				<span class="footer-pill-icon" aria-hidden="true">
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
 				</span>
-				<h3>Contact Information</h3>
+				<h3 data-i18n="footer_contact_title"><?php echo esc_html( $aq_t( 'footer_contact_title' ) ); ?></h3>
 			</div>
 			<?php if ( ! empty( $contact_lines ) ) : ?>
 				<ul class="contact-list">
@@ -131,7 +135,7 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 					<span class="footer-item-icon" aria-hidden="true">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
 					</span>
-					<span>Email: <a href="mailto:<?php echo esc_attr( $settings['admin_email'] ); ?>"><?php echo esc_html( $settings['admin_email'] ); ?></a></span>
+					<span><span data-i18n="contact_email_lbl"><?php echo esc_html( $aq_t( 'contact_email_lbl' ) ); ?></span> <a href="mailto:<?php echo esc_attr( $settings['admin_email'] ); ?>"><?php echo esc_html( $settings['admin_email'] ); ?></a></span>
 				</p>
 			<?php endif; ?>
 		</div>
@@ -139,11 +143,11 @@ $necklace_ok   = file_exists( $theme_dir . '/assets/images/footer-necklace.webp'
 
 	<div class="footer-bottom">
 		<div class="container footer-bottom-inner">
-			<p>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Al Qiyama Jewel. All Rights Reserved.</p>
+			<p>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> <span data-i18n="footer_rights"><?php echo esc_html( $aq_t( 'footer_rights' ) ); ?></span></p>
 			<div class="footer-bottom-diamond" aria-hidden="true">
 				<span></span><i>&#9670;</i><span></span>
 			</div>
-			<p>Old Gold Buying &amp; Transparent Valuation</p>
+			<p data-i18n="footer_bottom_tag"><?php echo esc_html( $aq_t( 'footer_bottom_tag' ) ); ?></p>
 		</div>
 	</div>
 </footer>

@@ -10,6 +10,21 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'html5', [ 'style', 'script', 'navigation-widgets' ] );
 } );
 
+add_filter( 'language_attributes', function ( $output ) {
+	if ( class_exists( 'AlQiyama_I18n' ) ) {
+		$lang = AlQiyama_I18n::get_lang();
+		return 'lang="' . esc_attr( $lang ) . '"';
+	}
+	return $output;
+} );
+
+add_filter( 'pre_get_document_title', function ( $title ) {
+	if ( class_exists( 'AlQiyama_I18n' ) && ! is_admin() ) {
+		return AlQiyama_I18n::t( 'seo_title' );
+	}
+	return $title;
+}, 20 );
+
 add_action( 'wp_enqueue_scripts', function () {
 	$theme_uri = get_template_directory_uri();
 
@@ -42,6 +57,7 @@ add_action( 'wp_enqueue_scripts', function () {
 
 	$today_rate_row = class_exists( 'AlQiyama_DB' ) ? AlQiyama_DB::get_today_rate() : null;
 	$rate_value     = $today_rate_row ? (float) $today_rate_row->rate_per_gram : 0;
+	$current_lang   = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'en';
 
 	wp_localize_script(
 		'alqiyama-main',
@@ -51,6 +67,9 @@ add_action( 'wp_enqueue_scripts', function () {
 			'nonce'         => wp_create_nonce( 'alqiyama_inquiry_nonce' ),
 			'todayRate'     => $rate_value,
 			'rateAvailable' => $rate_value > 0,
+			'lang'          => $current_lang,
+			'i18n'          => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_dictionary() : [],
+			'branchMaps'    => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_branch_maps() : [],
 		]
 	);
 } );

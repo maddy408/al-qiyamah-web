@@ -16,6 +16,7 @@ define( 'ALQIYAMA_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ALQIYAMA_CORE_URL', plugin_dir_url( __FILE__ ) );
 
 require_once ALQIYAMA_CORE_PATH . 'includes/class-alqiyama-db.php';
+require_once ALQIYAMA_CORE_PATH . 'includes/class-alqiyama-i18n.php';
 require_once ALQIYAMA_CORE_PATH . 'includes/class-alqiyama-admin.php';
 require_once ALQIYAMA_CORE_PATH . 'includes/class-alqiyama-ajax.php';
 require_once ALQIYAMA_CORE_PATH . 'includes/class-alqiyama-smtp.php';

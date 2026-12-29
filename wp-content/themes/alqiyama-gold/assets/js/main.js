@@ -1,7 +1,110 @@
 (function () {
 	'use strict';
 
-	var data = window.alqiyamaData || { ajaxUrl: '', nonce: '', todayRate: 0, rateAvailable: false };
+	var data = window.alqiyamaData || { ajaxUrl: '', nonce: '', todayRate: 0, rateAvailable: false, lang: 'en', i18n: {}, branchMaps: {} };
+	var currentLang = (data.lang === 'ta' || data.lang === 'en') ? data.lang : 'en';
+
+	function t(key) {
+		var dict = (data.i18n && data.i18n[currentLang]) ? data.i18n[currentLang] : {};
+		if (dict && Object.prototype.hasOwnProperty.call(dict, key)) {
+			return dict[key];
+		}
+		var fallback = (data.i18n && data.i18n.en) ? data.i18n.en : {};
+		return (fallback && Object.prototype.hasOwnProperty.call(fallback, key)) ? fallback[key] : key;
+	}
+
+	function saveLangCookie(lang) {
+		try {
+			localStorage.setItem('alqiyama_lang', lang);
+		} catch (e) {}
+		document.cookie = 'alqiyama_lang=' + encodeURIComponent(lang) + ';path=/;max-age=31536000;SameSite=Lax';
+	}
+
+	function applyLanguage(lang, persist) {
+		if (lang !== 'en' && lang !== 'ta') return;
+		currentLang = lang;
+		data.lang = lang;
+		if (persist) saveLangCookie(lang);
+
+		document.documentElement.setAttribute('lang', lang);
+		if (data.i18n && data.i18n[lang] && data.i18n[lang].seo_title) {
+			document.title = data.i18n[lang].seo_title;
+		}
+
+		document.querySelectorAll('[data-i18n]').forEach(function (el) {
+			var key = el.getAttribute('data-i18n');
+			if (key) el.textContent = t(key);
+		});
+
+		document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+			var key = el.getAttribute('data-i18n-placeholder');
+			if (key) el.setAttribute('placeholder', t(key));
+		});
+
+		document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+			var key = el.getAttribute('data-i18n-aria');
+			if (key) el.setAttribute('aria-label', t(key));
+		});
+
+		var branchNames = (data.branchMaps && data.branchMaps.names && data.branchMaps.names[lang]) ? data.branchMaps.names[lang] : {};
+		document.querySelectorAll('[data-branch-raw]').forEach(function (el) {
+			var raw = el.getAttribute('data-branch-raw') || '';
+			var upper = raw.trim().toUpperCase();
+			el.textContent = branchNames[upper] || raw;
+		});
+
+		var branchAddrs = (data.branchMaps && data.branchMaps.addresses && data.branchMaps.addresses[lang]) ? data.branchMaps.addresses[lang] : {};
+		document.querySelectorAll('[data-branch-addr-raw]').forEach(function (el) {
+			var raw = el.getAttribute('data-branch-addr-raw') || '';
+			el.textContent = branchAddrs[raw] || raw;
+		});
+
+		var calcRateDisp = document.getElementById('calcRateDisplay');
+		var inqRateRo = document.getElementById('inquiryRateReadonly');
+		if (data.rateAvailable && data.todayRate > 0) {
+			var rateFormatted = '₹' + formatINR(data.todayRate) + ' ' + t('rate_unit_g');
+			if (calcRateDisp) calcRateDisp.textContent = rateFormatted;
+			if (inqRateRo) inqRateRo.value = rateFormatted;
+		} else {
+			if (calcRateDisp) calcRateDisp.textContent = t('unavailable_short');
+			if (inqRateRo) inqRateRo.value = t('unavailable_short');
+		}
+
+		var calcWDisp = document.getElementById('calcWeightDisplay');
+		var calcWInp = document.getElementById('calcGoldWeight');
+		if (calcWDisp) {
+			var wVal = calcWInp ? parseFloat(String(calcWInp.value || '').trim()) : NaN;
+			var cleanW = (!isNaN(wVal) && wVal > 0 && wVal <= 100000) ? Number(wVal.toFixed(3)).toString() : '0';
+			calcWDisp.textContent = cleanW + ' ' + t('unit_g_short');
+		}
+
+		document.querySelectorAll('.lang-btn').forEach(function (btn) {
+			var isMatch = btn.getAttribute('data-lang') === lang;
+			btn.classList.toggle('is-active', isMatch);
+			btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+		});
+	}
+
+	document.querySelectorAll('.lang-btn').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var nextLang = btn.getAttribute('data-lang');
+			if (nextLang) {
+				applyLanguage(nextLang, true);
+			}
+		});
+	});
+
+	(function initSavedLanguage() {
+		var saved = '';
+		try {
+			saved = localStorage.getItem('alqiyama_lang') || '';
+		} catch (e) {}
+		if ((saved === 'en' || saved === 'ta') && saved !== currentLang) {
+			applyLanguage(saved, true);
+		} else {
+			saveLangCookie(currentLang);
+		}
+	})();
 
 	function formatINR(num) {
 		var rounded = Math.round(num);
@@ -92,49 +195,45 @@
 		});
 	}
 
-	// Gold Calculator & Form Sync
+	// Gold Calculator & Form Sync (Estimated Total is shown ONLY after backend inquiry submission)
 	var calcWeightInput = document.getElementById('calcGoldWeight');
 	var inquiryWeightInput = document.getElementById('inquiryWeight');
 	var calcWeightDisplay = document.getElementById('calcWeightDisplay');
+	var calcEstimatedRow = document.getElementById('calcEstimatedRow');
 	var calcTotalDisplay = document.getElementById('calcEstimatedTotal');
-	var inquiryTotalReadonly = document.getElementById('inquiryTotalReadonly');
 	var calcWeightError = document.getElementById('calcWeightError');
+
+	function hideEstimatedTotal() {
+		if (calcEstimatedRow) calcEstimatedRow.hidden = true;
+		if (calcTotalDisplay) calcTotalDisplay.textContent = '';
+	}
 
 	function updateCalculation(sourceValue, syncTarget) {
 		var raw = String(sourceValue || '').trim();
 		var weight = parseFloat(raw);
 
 		if (calcWeightError) calcWeightError.textContent = '';
+		hideEstimatedTotal();
 
 		if (!data.rateAvailable || data.todayRate <= 0) {
-			if (calcTotalDisplay) calcTotalDisplay.textContent = 'Unavailable';
-			if (inquiryTotalReadonly) inquiryTotalReadonly.value = 'Unavailable';
 			return;
 		}
 
 		if (raw === '') {
-			if (calcWeightDisplay) calcWeightDisplay.textContent = '0 g';
-			if (calcTotalDisplay) calcTotalDisplay.textContent = '₹0';
-			if (inquiryTotalReadonly) inquiryTotalReadonly.value = '₹0';
+			if (calcWeightDisplay) calcWeightDisplay.textContent = '0 ' + t('unit_g_short');
 			if (syncTarget && syncTarget.value !== '') syncTarget.value = '';
 			return;
 		}
 
 		if (isNaN(weight) || weight <= 0 || weight > 100000) {
-			if (calcWeightError) calcWeightError.textContent = 'Please enter a valid gold weight greater than 0 grams.';
-			if (calcWeightDisplay) calcWeightDisplay.textContent = '0 g';
-			if (calcTotalDisplay) calcTotalDisplay.textContent = '₹0';
-			if (inquiryTotalReadonly) inquiryTotalReadonly.value = '₹0';
+			if (calcWeightError) calcWeightError.textContent = t('err_weight');
+			if (calcWeightDisplay) calcWeightDisplay.textContent = '0 ' + t('unit_g_short');
 			return;
 		}
 
-		var total = weight * data.todayRate;
-		var formattedTotal = '₹' + formatINR(total);
 		var cleanWeight = Number(weight.toFixed(3)).toString();
 
-		if (calcWeightDisplay) calcWeightDisplay.textContent = cleanWeight + ' g';
-		if (calcTotalDisplay) calcTotalDisplay.textContent = formattedTotal;
-		if (inquiryTotalReadonly) inquiryTotalReadonly.value = formattedTotal;
+		if (calcWeightDisplay) calcWeightDisplay.textContent = cleanWeight + ' ' + t('unit_g_short');
 		if (syncTarget && syncTarget.value !== raw) {
 			syncTarget.value = raw;
 		}
@@ -180,9 +279,9 @@
 			if (digits.length === 0) {
 				errMobile.textContent = '';
 			} else if (digits.length < 10) {
-				errMobile.textContent = 'Enter all 10 digits (' + digits.length + '/10).';
+				errMobile.textContent = t('err_mobile_len') + ' (' + digits.length + '/10).';
 			} else if (!normalizeIndianMobile(digits)) {
-				errMobile.textContent = 'Enter a valid 10-digit Indian mobile number (starts with 6–9).';
+				errMobile.textContent = t('err_mobile');
 			} else {
 				errMobile.textContent = '';
 			}
@@ -191,7 +290,7 @@
 		mobileInput.addEventListener('blur', function () {
 			var val = mobileInput.value.trim();
 			if (val !== '' && !normalizeIndianMobile(val)) {
-				errMobile.textContent = 'Enter a valid 10-digit Indian mobile number (starts with 6–9).';
+				errMobile.textContent = t('err_mobile');
 			}
 		});
 	}
@@ -213,7 +312,7 @@
 
 			if (!data.rateAvailable) {
 				if (formError) {
-					formError.textContent = "Today's gold rate is currently unavailable.";
+					formError.textContent = t('err_rate_unavail');
 					formError.hidden = false;
 				}
 				return;
@@ -226,30 +325,31 @@
 
 			var hasError = false;
 			if (name.length < 2) {
-				errName.textContent = 'Please enter your full name.';
+				errName.textContent = t('err_name');
 				hasError = true;
 			}
 			if (!normalizeIndianMobile(mobileRaw)) {
-				errMobile.textContent = 'Enter a valid 10-digit Indian mobile number (starts with 6–9).';
+				errMobile.textContent = t('err_mobile');
 				hasError = true;
 			}
 			if (isNaN(weight) || weight <= 0 || weight > 100000) {
-				errWeight.textContent = 'Enter a valid gold weight in grams.';
+				errWeight.textContent = t('err_weight');
 				hasError = true;
 			}
 			if (!branchId) {
-				errBranch.textContent = 'Please select your preferred branch.';
+				errBranch.textContent = t('err_branch');
 				hasError = true;
 			}
 
 			if (hasError) return;
 
 			submitBtn.disabled = true;
-			submitBtn.textContent = 'Submitting Inquiry...';
+			submitBtn.textContent = t('btn_submitting');
 
 			var body = new URLSearchParams();
 			body.append('action', 'alqiyama_submit_inquiry');
 			body.append('nonce', data.nonce);
+			body.append('lang', currentLang);
 			body.append('customer_name', name);
 			body.append('mobile_number', mobileRaw);
 			body.append('gold_weight', String(weight));
@@ -264,28 +364,34 @@
 				.then(function (res) { return res.json(); })
 				.then(function (payload) {
 					if (!payload || !payload.success) {
-						var msg = (payload && payload.data && payload.data.message) ? payload.data.message : 'Unable to submit inquiry. Please try again.';
+						var msg = (payload && payload.data && payload.data.message) ? payload.data.message : t('err_submit_fail');
 						formError.textContent = msg;
 						formError.hidden = false;
 						submitBtn.disabled = false;
-						submitBtn.textContent = 'Submit Inquiry & Get WhatsApp Link';
+						submitBtn.textContent = t('btn_submit');
 						return;
 					}
 
 					var d = payload.data;
 					document.getElementById('inquirySuccessMsg').textContent = d.message;
+					document.getElementById('successName').textContent = d.customer_name || name;
 					document.getElementById('successRef').textContent = d.inquiry_ref;
-					document.getElementById('successBranch').textContent = d.branch_name;
+					document.getElementById('successWeight').textContent = d.formatted_weight || '';
+					document.getElementById('successRate').textContent = d.formatted_rate || '';
 					document.getElementById('successTotal').textContent = d.formatted_total;
+					document.getElementById('successBranch').textContent = d.branch_name;
+
+					if (calcTotalDisplay) calcTotalDisplay.textContent = d.formatted_total;
+					if (calcEstimatedRow) calcEstimatedRow.hidden = false;
 
 					form.hidden = true;
 					successBox.hidden = false;
 				})
 				.catch(function () {
-					formError.textContent = 'Network error while submitting inquiry. Please try again.';
+					formError.textContent = t('err_network');
 					formError.hidden = false;
 					submitBtn.disabled = false;
-					submitBtn.textContent = 'Submit Inquiry & Get WhatsApp Link';
+					submitBtn.textContent = t('btn_submit');
 				});
 		});
 	}
@@ -295,10 +401,11 @@
 		newInquiryBtn.addEventListener('click', function () {
 			form.reset();
 			updateCalculation('', calcWeightInput);
+			hideEstimatedTotal();
 			successBox.hidden = true;
 			form.hidden = false;
 			submitBtn.disabled = !data.rateAvailable;
-			submitBtn.textContent = 'Submit Inquiry & Get WhatsApp Link';
+			submitBtn.textContent = t('btn_submit');
 		});
 	}
 

@@ -405,6 +405,60 @@ main,
 	cursor: pointer;
 }
 
+.header-mobile-controls {
+	display: none;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.lang-switcher {
+	display: inline-flex;
+	align-items: center;
+	background: var(--ivory, #FFF9ED);
+	border: 1.5px solid var(--luxury-gold, #D6B56D);
+	border-radius: 999px;
+	padding: 2px;
+	gap: 2px;
+	flex-shrink: 0;
+	margin-left: 6px;
+}
+
+.lang-switcher--mobile {
+	margin-left: 0;
+}
+
+.lang-btn {
+	border: none;
+	background: transparent;
+	color: var(--royal-blue, #70434D);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.2;
+	padding: 6px 10px;
+	border-radius: 999px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lang-btn:hover {
+	color: #D80B62;
+}
+
+.lang-btn.is-active {
+	background: linear-gradient(135deg, #E91E73 0%, #D80B62 100%);
+	color: #FFFFFF;
+	box-shadow: 0 2px 8px rgba(216, 11, 98, 0.25);
+}
+
+@media (max-width: 992px) {
+	.header-mobile-controls {
+		display: flex;
+	}
+}
+
 .mobile-menu-btn span {
 	width: 24px;
 	height: 2px;
@@ -2115,7 +2169,7 @@ input[readonly] {
 }
 
 .step-photo {
-	aspect-ratio: 16 / 10;
+	aspect-ratio: 4 / 3;
 	border-radius: 10px;
 	overflow: hidden;
 	border: 1px solid rgba(214, 173, 85, 0.55);
@@ -2126,8 +2180,9 @@ input[readonly] {
 .step-photo img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	object-fit: contain;
 	object-position: center;
+	background: #FFF9ED;
 	transition: transform 0.5s ease;
 }
 
@@ -2708,6 +2763,9 @@ input[readonly] {
 	.desktop-nav {
 		display: none;
 	}
+	.header-mobile-controls {
+		display: flex;
+	}
 	.mobile-menu-btn {
 		display: flex;
 	}
@@ -2723,7 +2781,8 @@ input[readonly] {
 	.process-grid {
 		grid-template-columns: repeat(2, 1fr);
 	}
-	.footer-grid {
+	.footer-grid,
+	.site-footer--luxury .footer-grid {
 		grid-template-columns: 1fr 1fr;
 	}
 }
@@ -2732,15 +2791,46 @@ input[readonly] {
 	.top-promo-inner {
 		justify-content: center;
 		text-align: center;
+		font-size: 11px;
 	}
-	.hero-editorial-card {
-		padding: 26px 20px;
+	.header-inner {
+		height: 70px;
+	}
+	.brand-logo-wrap {
+		width: 42px;
+		height: 42px;
+	}
+	.brand-name {
+		font-size: 17px;
+	}
+	.brand-tag {
+		font-size: 9px;
+		letter-spacing: 0.16em;
+	}
+	.btn {
+		white-space: normal;
+		text-align: center;
+	}
+	.hero-actions .btn,
+	.about-actions .btn,
+	.contact-cta-actions .btn,
+	.branch-actions .btn {
+		width: 100%;
+	}
+	.hero-trust-strip {
+		gap: 18px;
+	}
+	.hero-slides-stage {
+		max-height: 460px;
+	}
+	.calc-banner-bangles {
+		display: none;
 	}
 	.container {
-		padding: 0 18px;
+		padding: 0 16px;
 	}
 	.hero-section {
-		padding: 44px 0 56px;
+		padding: 36px 0 48px;
 	}
 	.about-section,
 	.rate-showcase-section,
@@ -2748,20 +2838,69 @@ input[readonly] {
 	.process-section,
 	.branches-section,
 	.contact-section {
-		padding: 56px 0;
+		padding: 50px 0;
 	}
 	.rate-mini-grid,
 	.form-row-split,
 	.about-trust-bar,
 	.process-grid,
 	.branches-grid,
-	.footer-grid {
+	.footer-grid,
+	.site-footer--luxury .footer-grid {
 		grid-template-columns: 1fr;
+		gap: 20px;
 	}
 	.luxury-card,
 	.about-split-card,
 	.contact-info-card,
 	.contact-cta-card {
-		padding: 24px 20px;
+		padding: 22px 18px;
+	}
+	.footer-wave-top {
+		height: 36px;
+	}
+	.site-footer--luxury .footer-grid {
+		padding-top: 8px;
+		padding-bottom: 32px;
+		gap: 28px;
+	}
+	.footer-logo-wrap {
+		width: 46px;
+		height: 46px;
+	}
+	.footer-brand-name {
+		font-size: 18px !important;
+	}
+	.footer-pill-heading {
+		padding: 7px 18px;
+		margin-bottom: 14px;
+	}
+	.footer-pill-heading h3 {
+		font-size: 18px;
+	}
+	.footer-links li a,
+	.footer-contact .contact-list li,
+	.footer-email {
+		border-radius: 14px;
+		padding: 10px 12px;
+		font-size: 13.5px;
+		word-break: break-word;
+	}
+	.footer-email span:last-child {
+		min-width: 0;
+	}
+	.footer-bottom {
+		padding: 16px 0;
+	}
+	.footer-bottom-diamond {
+		width: 120px;
+		margin: 2px auto;
+	}
+	.footer-bottom-inner {
+		flex-direction: column;
+		justify-content: center;
+		text-align: center;
+		gap: 8px;
+		font-size: 12.5px;
 	}
 }
