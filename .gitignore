@@ -1,0 +1,7 @@
+# Protect local configuration and secrets from being committed
+wp-config.php
+.env
+*.log
+*.sql
+wp-content/uploads/
+wp-content/cache/
