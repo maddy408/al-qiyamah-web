@@ -278,14 +278,6 @@
 					document.getElementById('successBranch').textContent = d.branch_name;
 					document.getElementById('successTotal').textContent = d.formatted_total;
 
-					var waBtn = document.getElementById('whatsappInquiryBtn');
-					if (d.whatsapp_url) {
-						waBtn.href = d.whatsapp_url;
-						waBtn.hidden = false;
-					} else {
-						waBtn.hidden = true;
-					}
-
 					form.hidden = true;
 					successBox.hidden = false;
 				})

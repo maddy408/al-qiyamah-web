@@ -551,10 +551,7 @@ $wa_digits     = preg_replace( '/\D+/', '', $settings['admin_whatsapp'] ?? '' );
 							<div><span>Branch:</span> <strong id="successBranch"></strong></div>
 							<div><span>Estimated Total:</span> <strong id="successTotal"></strong></div>
 						</div>
-						<a href="#" id="whatsappInquiryBtn" class="btn btn-rose btn-full" target="_blank" rel="noopener noreferrer">
-							Send Inquiry on WhatsApp
-						</a>
-						<button type="button" class="btn btn-outline-rose btn-full" id="newInquiryBtn" style="margin-top: 10px;">
+						<button type="button" class="btn btn-pink btn-full" id="newInquiryBtn">
 							Calculate Another Weight
 						</button>
 					</div>

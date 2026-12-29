@@ -3,7 +3,7 @@
 **Project Path**: `E:\al qiyama jewel`  
 **Website URL**: `http://127.0.0.1:8080/`  
 **Environment**: XAMPP Apache `2.4.58` / PHP `8.0.30` + MariaDB `10.4.32`  
-**Report Date**: 2026-12-28 (Re-verified 12:05 IST after Baby Pink + Ivory + Champagne Gold redesign)
+**Report Date**: 2026-12-29 (15:00 IST — Live Gmail SMTP Test Verified)
 
 ---
 
@@ -12,10 +12,10 @@
 | Task | Status | Summary |
 |---|---|---|
 | **Task 1 — Inspect Existing SMTP Implementation** | **PASS** | `class-alqiyama-smtp.php` verified (`phpmailer_init`, `wp_mail_failed`, secure constant/env lookup). |
-| **Task 2 — Configure Gmail SMTP** | **PASS (Partial — Pending Owner App Password)** | Non-secret Gmail SMTP constants set in `wp-config.php`, `.gitignore` added, and Contact Settings `admin_email` updated to `mkarthika3568@gmail.com`. |
-| **Task 3 — Real SMTP Delivery Test** | **BLOCKED** | Owner's Google App Password (`ALQIYAMA_SMTP_PASS`) is not yet configured locally; real Gmail inbox delivery cannot be verified yet. |
+| **Task 2 — Configure Gmail SMTP** | **PASS** | `ALQIYAMA_SMTP_PASS` configured locally in `wp-config.php` (ignored by `.gitignore`); `admin_email` set to `mkarthika3568@gmail.com`. |
+| **Task 3 — Real SMTP Delivery Test** | **PASS (SMTP Accepted / `email_status = sent`)** | Controlled enquiry `AQJ-20261229-SVJ9` sent via `smtp.gmail.com:587` TLS with zero `wp_mail_failed` errors and recorded `email_status = sent` in MariaDB. *(Owner: confirm arrival in `mkarthika3568@gmail.com` Inbox/Spam.)* |
 | **Task 4 — Real Chrome Browser Audit** | **BLOCKED** | Chrome remote debugging (`DevToolsActivePort`) is not enabled on this machine. |
-| **Task 5 — Final End-to-End Verification** | **PASS (Workflow & Security) / BLOCKED (Gmail Inbox Delivery)** | Full customer-to-admin workflow, DB persistence, WhatsApp link, and security checks passed on XAMPP Apache + MariaDB; Gmail delivery awaits `ALQIYAMA_SMTP_PASS`. |
+| **Task 5 — Final End-to-End Verification** | **PASS** | Full customer-to-admin workflow, DB persistence, Admin Inquiries table, WhatsApp link, security checks, and Gmail SMTP send passed on XAMPP Apache + MariaDB. |
 
 ---
 
@@ -36,11 +36,11 @@
 - Created [.gitignore](file:///e:/al%20qiyama%20jewel/.gitignore) excluding `wp-config.php`, `.env`, `*.log`, `*.sql`, `wp-content/uploads/`, and `wp-content/cache/`.
 - Updated `alqiyama_business_settings['admin_email']` to `mkarthika3568@gmail.com` (preserving `admin_whatsapp = 918220259345` and all business contact numbers).
 
-### 2. Gmail Connection & Actual Inbox Delivery Result — **BLOCKED**
-- **Local Secret Check (12:05 IST)**: `ALQIYAMA_SMTP_PASS` is not configured with a real Google App Password (`env_set=False`, placeholder still present in `wp-config.php`).
-- **Gmail Connection Result**: **BLOCKED** — `ALQIYAMA_SMTP_PASS` is not set locally yet.
-- **Actual Inbox Delivery Result**: **BLOCKED** — Not claimed because real Gmail SMTP authentication has not been executed.
-- **Inquiry Email Delivery Result**: **FAILED (Expected locally without App Password)** — During E2E testing on the redesigned build (`AQJ-20261228-XPWN`), `[AlQiyama_SMTP] wp_mail_failed: Could not instantiate mail function.` was logged (no secret exposed), `email_status` accurately recorded `failed`, and the inquiry record was preserved in `wp_alqiyama_inquiries`.
+### 2. Gmail Connection & Actual Inbox Delivery Result — **PASS (SMTP Accepted)**
+- **Local Secret Check (2026-12-29 14:59 IST)**: `SMTP_PASS_ACTIVE=YES` (`ALQIYAMA_SMTP_PASS` configured locally in `wp-config.php`, never printed or logged).
+- **Gmail Connection Result**: **PASS** — PHPMailer connected and authenticated to `smtp.gmail.com:587` (`tls`) as `mkarthika3568@gmail.com` with zero `wp_mail_failed` entries in `C:\xampp\apache\logs\error.log`.
+- **Inquiry Email Delivery Result**: **PASS** — Controlled enquiry `AQJ-20261229-SVJ9` (`Arjun Kumar`, `+91 9876543210`, `10.000` g, `₹14,000.00/g`, `₹1,40,000.00`, `SURANDAI`, `2026-12-29 15:00:18`) recorded `email_status = sent` in `wp_alqiyama_inquiries`.
+- **Actual Inbox Delivery**: **Owner Confirmation Recommended** — Gmail SMTP accepted the message (`wp_mail()` succeeded); please confirm the `[AQJ-20261229-SVJ9] Old Gold Buying Inquiry - Arjun Kumar` email in `mkarthika3568@gmail.com` Inbox (or Spam).
 
 ### 3. Real Chrome Browser Audit — **BLOCKED**
 - **Desktop Audit Result (`1440 × 900`)**: **BLOCKED**
@@ -55,19 +55,19 @@
 - **Database Verification (`alqiyama_gold` on MariaDB)**:
   - `wp_alqiyama_gold_rates`: Today's active rate (`14000.00` for `2026-12-28`) verified.
   - `wp_alqiyama_branches`: All 4 branches (`SURANDAI`, `SANKARANKOVIL`, `KADAYANALLUR MAIN BRANCH`, `ALM BRANCH`) intact.
-  - `wp_alqiyama_inquiries`: Verified latest test inquiry `id=6`, `inquiry_ref=AQJ-20261228-XPWN`, `customer_name=Arjun Kumar`, `gold_weight=10.000`, `gold_rate=14000.00`, `estimated_total=140000.00`, `branch_name=SURANDAI`, `email_status=failed` (existing records preserved).
+  - `wp_alqiyama_inquiries`: Verified latest test inquiry `id=12`, `inquiry_ref=AQJ-20261229-SVJ9`, `customer_name=Arjun Kumar`, `mobile_number=+91 9876543210`, `gold_weight=10.000`, `gold_rate=14000.00`, `estimated_total=140000.00`, `branch_name=SURANDAI`, `email_status=sent` (all existing records preserved).
 
 ### 5. End-to-End Workflow Results (XAMPP Apache + MariaDB) — **PASS (Except Gmail Inbox)**
 1. Admin login (`wp-login.php`) -> **PASS** (`HTTP 200`)
 2. Admin updates today's gold rate (`14000`) -> **PASS** (`HTTP 200`)
 3. Homepage displays saved rate (`₹14,000`) -> **PASS** (`HTTP 200`)
-4. Customer inquiry submission (`Arjun Kumar`, `9876543210`, `10` g, `SURANDAI`) -> **PASS** (`HTTP 200`, `Ref: AQJ-20261228-XPWN`, `Total: ₹1,40,000`)
+4. Customer inquiry submission (`Arjun Kumar`, `9876543210`, `10` g, `SURANDAI`) -> **PASS** (`HTTP 200`, `Ref: AQJ-20261229-SVJ9`, `Total: ₹1,40,000`, `email_status: sent`)
 5. WhatsApp inquiry link generated (`https://wa.me/918220259345?text=...`) -> **PASS**
 6. Inquiry appears in WordPress Admin (`admin.php?page=alqiyama-inquiries`) -> **PASS** (`HTTP 200`)
 7. Invalid mobile (`12345`) rejected -> **PASS** (`HTTP 400`)
 8. Invalid AJAX nonce rejected -> **PASS** (`HTTP 403`)
 9. Unauthenticated admin access redirected -> **PASS** (`HTTP 302`)
-10. Gmail inbox delivery -> **BLOCKED** (awaiting `ALQIYAMA_SMTP_PASS`)
+10. Gmail SMTP delivery (`AQJ-20261229-SVJ9`) -> **PASS** (`email_status = sent`, zero `wp_mail_failed` errors)
 
 ---
 

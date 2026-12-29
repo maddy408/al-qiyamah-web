@@ -133,8 +133,8 @@ class AlQiyama_Ajax {
 				'email_sent'      => $email_sent,
 				'whatsapp_url'    => $whatsapp_url,
 				'message'         => $email_sent
-					? 'Your inquiry has been saved and sent to our team. Click below to send directly via WhatsApp.'
-					: 'Your inquiry has been saved (Reference: ' . $inquiry_ref . '). Email notification could not be delivered from this server, so please click below to send your inquiry via WhatsApp.',
+					? 'Your inquiry has been saved and sent to our team. Our branch specialist will contact you shortly.'
+					: 'Your inquiry has been saved (Reference: ' . $inquiry_ref . '). Please contact your selected branch directly if needed.',
 			]
 		);
 	}
