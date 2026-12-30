@@ -338,23 +338,52 @@ main,
 	transition: color var(--transition), background var(--transition);
 }
 
+html[lang="ta"] .header-inner {
+	gap: 8px;
+}
+
+html[lang="ta"] .brand-logo {
+	gap: 8px;
+}
+
+html[lang="ta"] .brand-logo-wrap {
+	width: 42px;
+	height: 42px;
+}
+
+html[lang="ta"] .desktop-nav {
+	gap: 2px;
+}
+
 html[lang="ta"] .desktop-nav a {
-	font-size: 12.5px;
-	padding: 6px 8px;
+	font-size: 12px;
+	padding: 6px 7px;
 }
 
 html[lang="ta"] .desktop-nav .nav-cta {
-	padding: 7px 12px;
-	font-size: 12.5px;
-	margin-left: 4px;
+	padding: 6px 11px;
+	font-size: 12px;
+	margin-left: 2px;
+	gap: 5px;
 }
 
 html[lang="ta"] .brand-name {
-	font-size: 18px;
+	font-size: 16.5px;
+	letter-spacing: 0.05em;
 }
 
 html[lang="ta"] .brand-tag {
-	letter-spacing: 0.1em;
+	font-size: 9px;
+	letter-spacing: 0.04em;
+}
+
+html[lang="ta"] .lang-switcher {
+	margin-left: 2px;
+}
+
+html[lang="ta"] .lang-btn {
+	padding: 4px 7px;
+	font-size: 11px;
 }
 
 .desktop-nav a:not(.nav-cta)::after {
@@ -471,6 +500,18 @@ html[lang="ta"] .brand-tag {
 	background: linear-gradient(135deg, #E91E73 0%, #D80B62 100%);
 	color: #FFFFFF;
 	box-shadow: 0 2px 8px rgba(216, 11, 98, 0.25);
+}
+
+@media (max-width: 1220px) {
+	html[lang="ta"] .desktop-nav {
+		display: none;
+	}
+	html[lang="ta"] .header-mobile-controls {
+		display: flex;
+	}
+	html[lang="ta"] .mobile-menu-btn {
+		display: flex;
+	}
 }
 
 @media (max-width: 1180px) {
