@@ -1,7 +1,7 @@
 (function () {
 	'use strict';
 
-	var data = window.alqiyamaData || { ajaxUrl: '', nonce: '', todayRate: 0, rateAvailable: false, lang: 'default', defaultTaKeys: [], i18n: {}, branchMaps: {} };
+	var data = window.alqiyamaData || { ajaxUrl: '', nonce: '', todayRate: 0, rateAvailable: false, ratesByPurity: {}, lang: 'default', defaultTaKeys: [], i18n: {}, branchMaps: {} };
 	var currentLang = (data.lang === 'ta' || data.lang === 'en' || data.lang === 'default') ? data.lang : 'default';
 	var defaultTaSet = Array.isArray(data.defaultTaKeys) ? data.defaultTaKeys : [];
 
@@ -70,15 +70,12 @@
 		});
 
 		var calcRateDisp = document.getElementById('calcRateDisplay');
-		var inqRateRo = document.getElementById('inquiryRateReadonly');
 		if (data.rateAvailable && data.todayRate > 0) {
-			var rateFormatted = '₹' + formatINR(data.todayRate) + ' ' + t('rate_unit_g');
-			if (calcRateDisp) calcRateDisp.textContent = rateFormatted;
-			if (inqRateRo) inqRateRo.value = rateFormatted;
+			calcRateDisp && (calcRateDisp.textContent = '₹' + formatINR(data.todayRate) + ' ' + t('rate_unit_g'));
 		} else {
-			if (calcRateDisp) calcRateDisp.textContent = t('unavailable_short');
-			if (inqRateRo) inqRateRo.value = t('unavailable_short');
+			calcRateDisp && (calcRateDisp.textContent = t('unavailable_short'));
 		}
+		if (typeof updatePurityPrices === 'function') updatePurityPrices();
 
 		var calcWDisp = document.getElementById('calcWeightDisplay');
 		var calcWInp = document.getElementById('calcGoldWeight');
@@ -256,6 +253,37 @@
 		});
 	}
 
+	// Purity-based Today's Price & Purchase Price display
+	var purityInput = document.getElementById('inquiryPurity');
+	var rateReadonly = document.getElementById('inquiryRateReadonly');
+	var purchaseReadonly = document.getElementById('inquiryPurchaseReadonly');
+	var errPurity = document.getElementById('errPurity');
+
+	function updatePurityPrices() {
+		var purity = purityInput ? purityInput.value : '';
+		if (!purity) {
+			if (rateReadonly) rateReadonly.value = t('field_purity_opt');
+			if (purchaseReadonly) purchaseReadonly.value = t('field_purity_opt');
+			return;
+		}
+		var info = (data.ratesByPurity && data.ratesByPurity[purity]) ? data.ratesByPurity[purity] : null;
+		if (!info || !info.available) {
+			if (rateReadonly) rateReadonly.value = t('unavailable_short');
+			if (purchaseReadonly) purchaseReadonly.value = t('unavailable_short');
+			return;
+		}
+		if (rateReadonly) rateReadonly.value = '₹' + formatINR(info.rate) + ' ' + t('rate_unit_g');
+		if (purchaseReadonly) purchaseReadonly.value = '₹' + formatINR(info.purchase) + ' ' + t('rate_unit_g');
+	}
+
+	if (purityInput) {
+		purityInput.addEventListener('change', function () {
+			if (errPurity) errPurity.textContent = '';
+			updatePurityPrices();
+		});
+		updatePurityPrices();
+	}
+
 	// Inquiry Form Submission
 	var form = document.getElementById('oldGoldInquiryForm');
 	var submitBtn = document.getElementById('inquirySubmitBtn');
@@ -301,7 +329,7 @@
 	}
 
 	function clearErrors() {
-		[errName, errMobile, errWeight, errBranch].forEach(function (el) {
+		[errName, errMobile, errWeight, errPurity, errBranch].forEach(function (el) {
 			if (el) el.textContent = '';
 		});
 		if (formError) {
@@ -326,6 +354,7 @@
 			var name = (document.getElementById('inquiryName').value || '').trim();
 			var mobileRaw = (document.getElementById('inquiryMobile').value || '').trim();
 			var weight = parseFloat(inquiryWeightInput.value);
+			var purity = purityInput ? purityInput.value : '';
 			var branchId = document.getElementById('inquiryBranch').value;
 
 			var hasError = false;
@@ -339,6 +368,10 @@
 			}
 			if (isNaN(weight) || weight <= 0 || weight > 100000) {
 				errWeight.textContent = t('err_weight');
+				hasError = true;
+			}
+			if (!purity) {
+				if (errPurity) errPurity.textContent = t('err_purity');
 				hasError = true;
 			}
 			if (!branchId) {
@@ -358,6 +391,7 @@
 			body.append('customer_name', name);
 			body.append('mobile_number', mobileRaw);
 			body.append('gold_weight', String(weight));
+			body.append('purity', purity);
 			body.append('branch_id', branchId);
 
 			fetch(data.ajaxUrl, {
@@ -382,7 +416,9 @@
 					document.getElementById('successName').textContent = d.customer_name || name;
 					document.getElementById('successRef').textContent = d.inquiry_ref;
 					document.getElementById('successWeight').textContent = d.formatted_weight || '';
+					document.getElementById('successPurity').textContent = d.purity || purity;
 					document.getElementById('successRate').textContent = d.formatted_rate || '';
+					document.getElementById('successPurchase').textContent = d.formatted_purchase || '';
 					document.getElementById('successTotal').textContent = d.formatted_total;
 					document.getElementById('successBranch').textContent = d.branch_name;
 
@@ -406,6 +442,7 @@
 		newInquiryBtn.addEventListener('click', function () {
 			form.reset();
 			updateCalculation('', calcWeightInput);
+			updatePurityPrices();
 			hideEstimatedTotal();
 			successBox.hidden = true;
 			form.hidden = false;

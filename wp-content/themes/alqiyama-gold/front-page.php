@@ -506,6 +506,24 @@ $aq_branch_addr = function ( $addr ) use ( $aq_lang ) {
 								<p class="field-error" id="errWeight"></p>
 							</div>
 							<div class="form-row">
+								<label for="inquiryPurity" class="icon-label">
+									<span class="field-icon-badge" aria-hidden="true">
+										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+									</span>
+									<span data-i18n="field_purity"><?php echo esc_html( $aq_t( 'field_purity' ) ); ?></span> <span class="req">*</span>
+								</label>
+								<select id="inquiryPurity" name="purity" required>
+									<option value="" data-i18n="field_purity_opt"><?php echo esc_html( $aq_t( 'field_purity_opt' ) ); ?></option>
+									<?php foreach ( AlQiyama_DB::get_purities() as $purity ) : ?>
+										<option value="<?php echo esc_attr( $purity ); ?>"><?php echo esc_html( $purity ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<p class="field-error" id="errPurity"></p>
+							</div>
+						</div>
+
+						<div class="form-row-split">
+							<div class="form-row">
 								<label for="inquiryRateReadonly" class="icon-label">
 									<span class="field-icon-badge" aria-hidden="true">
 										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>
@@ -513,20 +531,21 @@ $aq_branch_addr = function ( $addr ) use ( $aq_lang ) {
 									<span data-i18n="field_rate"><?php echo esc_html( $aq_t( 'field_rate' ) ); ?></span>
 								</label>
 								<input type="text" id="inquiryRateReadonly" readonly
-									value="<?php echo $rate_available ? '₹' . esc_attr( $rate_formatted ) . ' ' . esc_attr( $aq_t( 'rate_unit_g' ) ) : esc_attr( $aq_t( 'unavailable_short' ) ); ?>" />
+									value="<?php echo esc_attr( $aq_t( 'field_purity_opt' ) ); ?>" />
+							</div>
+							<div class="form-row">
+								<label for="inquiryPurchaseReadonly" class="icon-label">
+									<span class="field-icon-badge" aria-hidden="true">
+										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M11 12l4 5"/></svg>
+									</span>
+									<span data-i18n="field_purchase_price"><?php echo esc_html( $aq_t( 'field_purchase_price' ) ); ?></span>
+								</label>
+								<input type="text" id="inquiryPurchaseReadonly" readonly
+									value="<?php echo esc_attr( $aq_t( 'field_purity_opt' ) ); ?>" />
 							</div>
 						</div>
 
 						<div class="form-row-split">
-							<div class="form-row" hidden>
-								<label for="inquiryTotalReadonly" class="icon-label">
-									<span class="field-icon-badge" aria-hidden="true">
-										<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M11 12l4 5"/></svg>
-									</span>
-									<span data-i18n="calc_row_est"><?php echo esc_html( $aq_t( 'calc_row_est' ) ); ?></span>
-								</label>
-								<input type="text" id="inquiryTotalReadonly" readonly value="" />
-							</div>
 							<div class="form-row">
 								<label for="inquiryBranch" class="icon-label">
 									<span class="field-icon-badge" aria-hidden="true">
@@ -562,7 +581,9 @@ $aq_branch_addr = function ( $addr ) use ( $aq_lang ) {
 							<div><span data-i18n="success_lbl_name"><?php echo esc_html( $aq_t( 'success_lbl_name' ) ); ?></span> <strong id="successName"></strong></div>
 							<div><span data-i18n="success_lbl_ref"><?php echo esc_html( $aq_t( 'success_lbl_ref' ) ); ?></span> <strong id="successRef"></strong></div>
 							<div><span data-i18n="success_lbl_weight"><?php echo esc_html( $aq_t( 'success_lbl_weight' ) ); ?></span> <strong id="successWeight"></strong></div>
+							<div><span data-i18n="success_lbl_purity"><?php echo esc_html( $aq_t( 'success_lbl_purity' ) ); ?></span> <strong id="successPurity"></strong></div>
 							<div><span data-i18n="success_lbl_rate"><?php echo esc_html( $aq_t( 'success_lbl_rate' ) ); ?></span> <strong id="successRate"></strong></div>
+							<div><span data-i18n="success_lbl_purchase"><?php echo esc_html( $aq_t( 'success_lbl_purchase' ) ); ?></span> <strong id="successPurchase"></strong></div>
 							<div><span data-i18n="success_lbl_total"><?php echo esc_html( $aq_t( 'success_lbl_total' ) ); ?></span> <strong id="successTotal"></strong></div>
 							<div><span data-i18n="success_lbl_branch"><?php echo esc_html( $aq_t( 'success_lbl_branch' ) ); ?></span> <strong id="successBranch"></strong></div>
 						</div>

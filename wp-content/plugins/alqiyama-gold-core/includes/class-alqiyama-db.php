@@ -24,6 +24,13 @@ class AlQiyama_DB {
 	}
 
 	/**
+	 * Supported gold purities, highest to lowest.
+	 */
+	public static function get_purities() {
+		return [ '22K', '21K', '20K', '18K' ];
+	}
+
+	/**
 	 * Run on plugin activation: create tables and seed initial branch/contact records.
 	 */
 	public static function activate() {
@@ -53,7 +60,9 @@ class AlQiyama_DB {
 
 		$sql_rates = "CREATE TABLE {$rates_table} (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			purity VARCHAR(10) NOT NULL DEFAULT '22K',
 			rate_per_gram DECIMAL(12,2) NOT NULL,
+			purchase_price DECIMAL(12,2) NOT NULL DEFAULT 0,
 			rate_date DATE NOT NULL,
 			is_active TINYINT(1) NOT NULL DEFAULT 1,
 			updated_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -84,7 +93,9 @@ class AlQiyama_DB {
 			customer_name VARCHAR(150) NOT NULL,
 			mobile_number VARCHAR(20) NOT NULL,
 			gold_weight DECIMAL(10,3) NOT NULL,
+			purity VARCHAR(10) NOT NULL DEFAULT '',
 			gold_rate DECIMAL(12,2) NOT NULL,
+			purchase_price DECIMAL(12,2) NOT NULL DEFAULT 0,
 			estimated_total DECIMAL(14,2) NOT NULL,
 			branch_id BIGINT UNSIGNED NOT NULL,
 			branch_name VARCHAR(150) NOT NULL,
@@ -186,17 +197,18 @@ class AlQiyama_DB {
 	}
 
 	/**
-	 * Get today's active gold rate record, or null if not configured for today.
+	 * Get today's active gold rate record for a purity, or null if not configured for today.
 	 */
-	public static function get_today_rate() {
+	public static function get_today_rate( $purity = '22K' ) {
 		global $wpdb;
 		$table = self::rates_table();
 		$today = current_time( 'Y-m-d' );
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE is_active = 1 AND rate_date = %s AND rate_per_gram > 0 ORDER BY id DESC LIMIT 1",
-				$today
+				"SELECT * FROM {$table} WHERE is_active = 1 AND rate_date = %s AND purity = %s AND rate_per_gram > 0 ORDER BY id DESC LIMIT 1",
+				$today,
+				$purity
 			)
 		);
 
@@ -204,46 +216,62 @@ class AlQiyama_DB {
 	}
 
 	/**
-	 * Get the latest active gold rate record (used in admin overview).
+	 * Get today's active rate rows for every supported purity, keyed by purity.
 	 */
-	public static function get_latest_active_rate() {
+	public static function get_today_rates_all() {
+		$rates = [];
+		foreach ( self::get_purities() as $purity ) {
+			$rates[ $purity ] = self::get_today_rate( $purity );
+		}
+		return $rates;
+	}
+
+	/**
+	 * Get the latest active gold rate record for a purity (used in admin overview).
+	 */
+	public static function get_latest_active_rate( $purity = '22K' ) {
 		global $wpdb;
 		$table = self::rates_table();
 		return $wpdb->get_row(
-			"SELECT * FROM {$table} WHERE is_active = 1 ORDER BY rate_date DESC, id DESC LIMIT 1"
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE is_active = 1 AND purity = %s ORDER BY rate_date DESC, id DESC LIMIT 1",
+				$purity
+			)
 		);
 	}
 
 	/**
-	 * Save or update a gold rate and set it as the single active rate.
+	 * Save or update a gold rate + purchase price for a purity and set it as that purity's active rate.
 	 */
-	public static function save_gold_rate( $rate_per_gram, $rate_date, $user_id = 0 ) {
+	public static function save_gold_rate( $purity, $rate_per_gram, $purchase_price, $rate_date, $user_id = 0 ) {
 		global $wpdb;
 		$table = self::rates_table();
 		$now   = current_time( 'mysql' );
 
-		$wpdb->query( "UPDATE {$table} SET is_active = 0 WHERE is_active = 1" );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET is_active = 0 WHERE is_active = 1 AND purity = %s", $purity ) );
 
 		$inserted = $wpdb->insert(
 			$table,
 			[
-				'rate_per_gram' => round( (float) $rate_per_gram, 2 ),
-				'rate_date'     => $rate_date,
-				'is_active'     => 1,
-				'updated_by'    => (int) $user_id,
-				'created_at'    => $now,
-				'updated_at'    => $now,
+				'purity'         => $purity,
+				'rate_per_gram'  => round( (float) $rate_per_gram, 2 ),
+				'purchase_price' => round( (float) $purchase_price, 2 ),
+				'rate_date'      => $rate_date,
+				'is_active'      => 1,
+				'updated_by'     => (int) $user_id,
+				'created_at'     => $now,
+				'updated_at'     => $now,
 			],
-			[ '%f', '%s', '%d', '%d', '%s', '%s' ]
+			[ '%s', '%f', '%f', '%s', '%d', '%d', '%s', '%s' ]
 		);
 
 		return false !== $inserted ? (int) $wpdb->insert_id : false;
 	}
 
 	/**
-	 * Get recent gold rate history for admin.
+	 * Get recent gold rate history for admin, across all purities.
 	 */
-	public static function get_rate_history( $limit = 10 ) {
+	public static function get_rate_history( $limit = 20 ) {
 		global $wpdb;
 		$table = self::rates_table();
 		return $wpdb->get_results(
@@ -315,7 +343,9 @@ class AlQiyama_DB {
 				'customer_name'   => $data['customer_name'],
 				'mobile_number'   => $data['mobile_number'],
 				'gold_weight'     => $data['gold_weight'],
+				'purity'          => $data['purity'],
 				'gold_rate'       => $data['gold_rate'],
+				'purchase_price'  => $data['purchase_price'],
 				'estimated_total' => $data['estimated_total'],
 				'branch_id'       => $data['branch_id'],
 				'branch_name'     => $data['branch_name'],
@@ -323,7 +353,7 @@ class AlQiyama_DB {
 				'email_status'    => $data['email_status'],
 				'ip_address'      => $data['ip_address'],
 			],
-			[ '%s', '%s', '%s', '%f', '%f', '%f', '%d', '%s', '%s', '%s', '%s' ]
+			[ '%s', '%s', '%s', '%f', '%s', '%f', '%f', '%f', '%d', '%s', '%s', '%s', '%s' ]
 		);
 
 		return false !== $ok ? (int) $wpdb->insert_id : false;

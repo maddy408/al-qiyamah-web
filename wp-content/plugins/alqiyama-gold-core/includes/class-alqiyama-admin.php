@@ -65,7 +65,7 @@ class AlQiyama_Admin {
 	}
 
 	/**
-	 * Handle saving/updating Today's Gold Rate.
+	 * Handle saving/updating Today's Gold Rate + Purchase Price for each purity.
 	 */
 	public static function handle_save_rate() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -73,15 +73,35 @@ class AlQiyama_Admin {
 		}
 		check_admin_referer( 'alqiyama_save_rate_action', 'alqiyama_rate_nonce' );
 
-		$rate = isset( $_POST['rate_per_gram'] ) ? (float) wp_unslash( $_POST['rate_per_gram'] ) : 0;
-		$date = isset( $_POST['rate_date'] ) ? sanitize_text_field( wp_unslash( $_POST['rate_date'] ) ) : current_time( 'Y-m-d' );
+		$date  = isset( $_POST['rate_date'] ) ? sanitize_text_field( wp_unslash( $_POST['rate_date'] ) ) : current_time( 'Y-m-d' );
+		$rates = isset( $_POST['rates'] ) && is_array( $_POST['rates'] ) ? wp_unslash( $_POST['rates'] ) : [];
 
-		if ( $rate <= 0 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
 			wp_safe_redirect( admin_url( 'admin.php?page=alqiyama-gold-rate&status=invalid' ) );
 			exit;
 		}
 
-		AlQiyama_DB::save_gold_rate( $rate, $date, get_current_user_id() );
+		$saved_any = false;
+		foreach ( AlQiyama_DB::get_purities() as $purity ) {
+			if ( empty( $rates[ $purity ] ) ) {
+				continue;
+			}
+			$rate_per_gram  = isset( $rates[ $purity ]['rate_per_gram'] ) ? (float) $rates[ $purity ]['rate_per_gram'] : 0;
+			$purchase_price = isset( $rates[ $purity ]['purchase_price'] ) ? (float) $rates[ $purity ]['purchase_price'] : 0;
+
+			if ( $rate_per_gram <= 0 || $purchase_price <= 0 ) {
+				continue;
+			}
+
+			AlQiyama_DB::save_gold_rate( $purity, $rate_per_gram, $purchase_price, $date, get_current_user_id() );
+			$saved_any = true;
+		}
+
+		if ( ! $saved_any ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=alqiyama-gold-rate&status=invalid' ) );
+			exit;
+		}
+
 		wp_safe_redirect( admin_url( 'admin.php?page=alqiyama-gold-rate&status=saved' ) );
 		exit;
 	}
@@ -156,53 +176,58 @@ class AlQiyama_Admin {
 			return;
 		}
 
-		$today       = current_time( 'Y-m-d' );
-		$today_rate  = AlQiyama_DB::get_today_rate();
-		$latest_rate = AlQiyama_DB::get_latest_active_rate();
-		$history     = AlQiyama_DB::get_rate_history( 10 );
-		$status      = sanitize_text_field( wp_unslash( $_GET['status'] ?? '' ) );
+		$today        = current_time( 'Y-m-d' );
+		$purities     = AlQiyama_DB::get_purities();
+		$today_rates  = AlQiyama_DB::get_today_rates_all();
+		$history      = AlQiyama_DB::get_rate_history( 20 );
+		$status       = sanitize_text_field( wp_unslash( $_GET['status'] ?? '' ) );
 		?>
 		<div class="wrap">
 			<h1>Gold Rate Management</h1>
 
 			<?php if ( 'saved' === $status ) : ?>
-				<div class="notice notice-success is-dismissible"><p>Gold rate updated and activated successfully.</p></div>
+				<div class="notice notice-success is-dismissible"><p>Gold rates updated and activated successfully.</p></div>
 			<?php elseif ( 'invalid' === $status ) : ?>
-				<div class="notice notice-error is-dismissible"><p>Please enter a valid gold rate (&gt; 0) and date.</p></div>
+				<div class="notice notice-error is-dismissible"><p>Please enter a valid Today's Gold Price and Purchase Price (both &gt; 0) for at least one purity, and a valid date.</p></div>
 			<?php endif; ?>
 
-			<div class="card" style="max-width: 680px; padding: 20px; margin-top: 16px;">
+			<div class="card" style="max-width: 900px; padding: 20px; margin-top: 16px;">
 				<h2 style="margin-top:0;">Current Active Status (Today: <?php echo esc_html( $today ); ?>)</h2>
-				<?php if ( $today_rate ) : ?>
-					<p style="font-size: 18px; color: #1b5e20; font-weight: 600;">
-						Active Today's Rate: ₹<?php echo esc_html( AlQiyama_DB::format_inr( $today_rate->rate_per_gram, 2 ) ); ?> / Gram
-						<span style="font-size: 13px; color: #555; font-weight: 400;">(Updated: <?php echo esc_html( $today_rate->updated_at ); ?>)</span>
-					</p>
-				<?php else : ?>
-					<p style="font-size: 16px; color: #b71c1c; font-weight: 600;">
-						Today's rate is NOT configured yet. Customers currently see: "Gold Rate Currently Unavailable".
-					</p>
-					<?php if ( $latest_rate ) : ?>
-						<p style="color: #555;">Last saved rate was ₹<?php echo esc_html( AlQiyama_DB::format_inr( $latest_rate->rate_per_gram, 2 ) ); ?> on <?php echo esc_html( $latest_rate->rate_date ); ?> (not shown as today's rate).</p>
-					<?php endif; ?>
-				<?php endif; ?>
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th>Purity</th>
+							<th>Today's Gold Price (₹/g)</th>
+							<th>Purchase Price (₹/g)</th>
+							<th>Updated At</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $purities as $purity ) : ?>
+							<?php $r = $today_rates[ $purity ]; ?>
+							<tr>
+								<td><strong><?php echo esc_html( $purity ); ?></strong></td>
+								<?php if ( $r ) : ?>
+									<td style="color:#1b5e20;font-weight:600;">₹<?php echo esc_html( AlQiyama_DB::format_inr( $r->rate_per_gram, 2 ) ); ?></td>
+									<td style="color:#1b5e20;font-weight:600;">₹<?php echo esc_html( AlQiyama_DB::format_inr( $r->purchase_price, 2 ) ); ?></td>
+									<td><?php echo esc_html( $r->updated_at ); ?></td>
+								<?php else : ?>
+									<td colspan="3" style="color:#b71c1c;">Not configured for today.</td>
+								<?php endif; ?>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
 			</div>
 
-			<div class="card" style="max-width: 680px; padding: 20px; margin-top: 16px;">
-				<h2 style="margin-top:0;">Update Today's Gold Rate</h2>
+			<div class="card" style="max-width: 900px; padding: 20px; margin-top: 16px;">
+				<h2 style="margin-top:0;">Update Today's Gold Price &amp; Purchase Price (by Purity)</h2>
+				<p class="description">Enter the actual today's market gold price and the purchase price you want to offer customers, for each purity. Leave a purity's fields at 0 to skip updating it.</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="alqiyama_save_rate" />
 					<?php wp_nonce_field( 'alqiyama_save_rate_action', 'alqiyama_rate_nonce' ); ?>
 
 					<table class="form-table">
-						<tr>
-							<th scope="row"><label for="rate_per_gram">Gold Rate (₹ / Gram)</label></th>
-							<td>
-								<input type="number" step="0.01" min="1" id="rate_per_gram" name="rate_per_gram" class="regular-text" required
-									value="<?php echo esc_attr( $today_rate ? $today_rate->rate_per_gram : '' ); ?>"
-									placeholder="e.g. 14000" />
-							</td>
-						</tr>
 						<tr>
 							<th scope="row"><label for="rate_date">Applicable Rate Date</label></th>
 							<td>
@@ -211,28 +236,62 @@ class AlQiyama_Admin {
 						</tr>
 					</table>
 
-					<?php submit_button( 'Save & Activate Gold Rate' ); ?>
+					<table class="widefat striped" style="margin-bottom: 16px;">
+						<thead>
+							<tr>
+								<th style="width:120px;">Purity</th>
+								<th>Today's Gold Price (₹ / Gram)</th>
+								<th>Purchase Price (₹ / Gram)</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $purities as $purity ) : ?>
+								<?php $r = $today_rates[ $purity ]; ?>
+								<tr>
+									<td><strong><?php echo esc_html( $purity ); ?></strong></td>
+									<td>
+										<input type="number" step="0.01" min="0" class="regular-text"
+											name="rates[<?php echo esc_attr( $purity ); ?>][rate_per_gram]"
+											value="<?php echo esc_attr( $r ? $r->rate_per_gram : '' ); ?>"
+											placeholder="e.g. 14000" />
+									</td>
+									<td>
+										<input type="number" step="0.01" min="0" class="regular-text"
+											name="rates[<?php echo esc_attr( $purity ); ?>][purchase_price]"
+											value="<?php echo esc_attr( $r ? $r->purchase_price : '' ); ?>"
+											placeholder="e.g. 13500" />
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+
+					<?php submit_button( 'Save & Activate Gold Rates' ); ?>
 				</form>
 			</div>
 
 			<h2 style="margin-top: 28px;">Recent Gold Rate History</h2>
-			<table class="widefat striped" style="max-width: 820px;">
+			<table class="widefat striped" style="max-width: 900px;">
 				<thead>
 					<tr>
 						<th>Date</th>
-						<th>Rate (₹ / Gram)</th>
+						<th>Purity</th>
+						<th>Today's Price (₹/g)</th>
+						<th>Purchase Price (₹/g)</th>
 						<th>Status</th>
 						<th>Updated At</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( empty( $history ) ) : ?>
-						<tr><td colspan="4">No gold rates saved yet.</td></tr>
+						<tr><td colspan="6">No gold rates saved yet.</td></tr>
 					<?php else : ?>
 						<?php foreach ( $history as $item ) : ?>
 							<tr>
 								<td><?php echo esc_html( $item->rate_date ); ?></td>
-								<td><strong>₹<?php echo esc_html( AlQiyama_DB::format_inr( $item->rate_per_gram, 2 ) ); ?></strong></td>
+								<td><strong><?php echo esc_html( $item->purity ); ?></strong></td>
+								<td>₹<?php echo esc_html( AlQiyama_DB::format_inr( $item->rate_per_gram, 2 ) ); ?></td>
+								<td>₹<?php echo esc_html( AlQiyama_DB::format_inr( $item->purchase_price, 2 ) ); ?></td>
 								<td><?php echo (int) $item->is_active === 1 ? '<span style="color:#1b5e20;font-weight:600;">Active</span>' : 'Archived'; ?></td>
 								<td><?php echo esc_html( $item->updated_at ); ?></td>
 							</tr>
@@ -265,7 +324,9 @@ class AlQiyama_Admin {
 						<th>Customer Name</th>
 						<th>Mobile Number</th>
 						<th>Weight (g)</th>
-						<th>Rate at Inquiry</th>
+						<th>Purity</th>
+						<th>Today's Price</th>
+						<th>Purchase Price</th>
 						<th>Estimated Total</th>
 						<th>Selected Branch</th>
 						<th>Email Status</th>
@@ -273,7 +334,7 @@ class AlQiyama_Admin {
 				</thead>
 				<tbody>
 					<?php if ( empty( $inquiries ) ) : ?>
-						<tr><td colspan="9">No customer inquiries recorded yet.</td></tr>
+						<tr><td colspan="11">No customer inquiries recorded yet.</td></tr>
 					<?php else : ?>
 						<?php foreach ( $inquiries as $inq ) : ?>
 							<tr>
@@ -282,7 +343,9 @@ class AlQiyama_Admin {
 								<td><strong><?php echo esc_html( $inq->customer_name ); ?></strong></td>
 								<td><?php echo esc_html( $inq->mobile_number ); ?></td>
 								<td><?php echo esc_html( rtrim( rtrim( number_format( (float) $inq->gold_weight, 3, '.', '' ), '0' ), '.' ) ); ?> g</td>
+								<td><strong><?php echo esc_html( $inq->purity ); ?></strong></td>
 								<td>₹<?php echo esc_html( AlQiyama_DB::format_inr( $inq->gold_rate, 2 ) ); ?></td>
+								<td>₹<?php echo esc_html( AlQiyama_DB::format_inr( $inq->purchase_price, 2 ) ); ?></td>
 								<td><strong>₹<?php echo esc_html( AlQiyama_DB::format_inr( $inq->estimated_total, 2 ) ); ?></strong></td>
 								<td><?php echo esc_html( $inq->branch_name ); ?></td>
 								<td><?php echo esc_html( ucfirst( $inq->email_status ) ); ?></td>

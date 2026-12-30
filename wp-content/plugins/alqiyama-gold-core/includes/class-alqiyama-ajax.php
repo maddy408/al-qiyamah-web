@@ -44,6 +44,7 @@ class AlQiyama_Ajax {
 		$raw_mobile    = sanitize_text_field( wp_unslash( $_POST['mobile_number'] ?? '' ) );
 		$gold_weight   = isset( $_POST['gold_weight'] ) ? (float) wp_unslash( $_POST['gold_weight'] ) : 0;
 		$branch_id     = isset( $_POST['branch_id'] ) ? (int) wp_unslash( $_POST['branch_id'] ) : 0;
+		$purity        = sanitize_text_field( wp_unslash( $_POST['purity'] ?? '' ) );
 
 		if ( mb_strlen( $customer_name ) < 2 ) {
 			wp_send_json_error( [ 'message' => $t( 'err_name' ) ], 400 );
@@ -58,8 +59,12 @@ class AlQiyama_Ajax {
 			wp_send_json_error( [ 'message' => $t( 'err_weight' ) ], 400 );
 		}
 
-		$today_rate = AlQiyama_DB::get_today_rate();
-		if ( ! $today_rate || (float) $today_rate->rate_per_gram <= 0 ) {
+		if ( ! in_array( $purity, AlQiyama_DB::get_purities(), true ) ) {
+			wp_send_json_error( [ 'message' => $t( 'err_purity' ) ], 400 );
+		}
+
+		$today_rate = AlQiyama_DB::get_today_rate( $purity );
+		if ( ! $today_rate || (float) $today_rate->rate_per_gram <= 0 || (float) $today_rate->purchase_price <= 0 ) {
 			wp_send_json_error( [ 'message' => $t( 'err_rate_unavail' ) ], 400 );
 		}
 
@@ -69,7 +74,8 @@ class AlQiyama_Ajax {
 		}
 
 		$rate_per_gram   = (float) $today_rate->rate_per_gram;
-		$estimated_total = round( $gold_weight * $rate_per_gram, 2 );
+		$purchase_price  = (float) $today_rate->purchase_price;
+		$estimated_total = round( $gold_weight * $purchase_price, 2 );
 		$inquiry_date    = current_time( 'mysql' );
 		$display_date    = wp_date( 'd M Y, h:i A' );
 		$inquiry_ref     = 'AQJ-' . current_time( 'Ymd' ) . '-' . strtoupper( wp_generate_password( 4, false, false ) );
@@ -82,7 +88,9 @@ class AlQiyama_Ajax {
 				'customer_name'   => $customer_name,
 				'mobile_number'   => $mobile_number,
 				'gold_weight'     => $gold_weight,
+				'purity'          => $purity,
 				'gold_rate'       => $rate_per_gram,
+				'purchase_price'  => $purchase_price,
 				'estimated_total' => $estimated_total,
 				'branch_id'       => (int) $branch->id,
 				'branch_name'     => $branch->branch_name,
@@ -96,9 +104,10 @@ class AlQiyama_Ajax {
 			wp_send_json_error( [ 'message' => 'Unable to save your inquiry right now. Please try again.' ], 500 );
 		}
 
-		$formatted_weight = rtrim( rtrim( number_format( $gold_weight, 3, '.', '' ), '0' ), '.' ) . ' g';
-		$formatted_rate   = AlQiyama_DB::format_inr( $rate_per_gram, 0 );
-		$formatted_total  = AlQiyama_DB::format_inr( $estimated_total, 0 );
+		$formatted_weight   = rtrim( rtrim( number_format( $gold_weight, 3, '.', '' ), '0' ), '.' ) . ' g';
+		$formatted_rate     = AlQiyama_DB::format_inr( $rate_per_gram, 0 );
+		$formatted_purchase = AlQiyama_DB::format_inr( $purchase_price, 0 );
+		$formatted_total    = AlQiyama_DB::format_inr( $estimated_total, 0 );
 
 		$message_body = implode(
 			"\n",
@@ -108,7 +117,9 @@ class AlQiyama_Ajax {
 				'Customer Name: ' . $customer_name,
 				'Mobile Number: ' . $mobile_number,
 				'Gold Weight: ' . $formatted_weight,
-				'Today\'s Gold Rate: ₹' . $formatted_rate,
+				'Gold Purity: ' . $purity,
+				'Today\'s Gold Price: ₹' . $formatted_rate,
+				'Purchase Price: ₹' . $formatted_purchase,
 				'Estimated Total: ₹' . $formatted_total,
 				'Selected Branch: ' . $branch->branch_name,
 				'Inquiry Date: ' . $display_date,
@@ -136,7 +147,9 @@ class AlQiyama_Ajax {
 					'வாடிக்கையாளர் பெயர்: ' . $customer_name,
 					'கைபேசி எண்: ' . $mobile_number,
 					'தங்கத்தின் எடை: ' . $wa_weight,
+					'தங்கத் தூய்மை: ' . $purity,
 					'இன்றைய தங்க விலை: ₹' . $formatted_rate,
+					'கொள்முதல் விலை: ₹' . $formatted_purchase,
 					'மதிப்பிடப்பட்ட தொகை: ₹' . $formatted_total,
 					'தேர்ந்தெடுக்கப்பட்ட கிளை: ' . $wa_branch_name,
 					'விசாரணை தேதி: ' . $display_date,
@@ -154,15 +167,17 @@ class AlQiyama_Ajax {
 
 		wp_send_json_success(
 			[
-				'inquiry_ref'      => $inquiry_ref,
-				'customer_name'    => $customer_name,
-				'formatted_weight' => $wa_weight,
-				'formatted_rate'   => '₹' . $formatted_rate . ' ' . $t( 'rate_unit_g' ),
-				'formatted_total'  => '₹' . $formatted_total,
-				'branch_name'      => $wa_branch_name,
-				'email_sent'       => $email_sent,
-				'whatsapp_url'     => $whatsapp_url,
-				'message'          => $email_sent ? $t( 'ajax_success_sent' ) : $t( 'ajax_success_fb' ),
+				'inquiry_ref'        => $inquiry_ref,
+				'customer_name'      => $customer_name,
+				'formatted_weight'   => $wa_weight,
+				'purity'             => $purity,
+				'formatted_rate'     => '₹' . $formatted_rate . ' ' . $t( 'rate_unit_g' ),
+				'formatted_purchase' => '₹' . $formatted_purchase . ' ' . $t( 'rate_unit_g' ),
+				'formatted_total'    => '₹' . $formatted_total,
+				'branch_name'        => $wa_branch_name,
+				'email_sent'         => $email_sent,
+				'whatsapp_url'       => $whatsapp_url,
+				'message'            => $email_sent ? $t( 'ajax_success_sent' ) : $t( 'ajax_success_fb' ),
 			]
 		);
 	}

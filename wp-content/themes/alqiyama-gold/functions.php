@@ -59,6 +59,17 @@ add_action( 'wp_enqueue_scripts', function () {
 	$rate_value     = $today_rate_row ? (float) $today_rate_row->rate_per_gram : 0;
 	$current_lang   = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'default';
 
+	$rates_by_purity = [];
+	if ( class_exists( 'AlQiyama_DB' ) ) {
+		foreach ( AlQiyama_DB::get_today_rates_all() as $purity => $row ) {
+			$rates_by_purity[ $purity ] = [
+				'rate'      => $row ? (float) $row->rate_per_gram : 0,
+				'purchase'  => $row ? (float) $row->purchase_price : 0,
+				'available' => (bool) ( $row && (float) $row->rate_per_gram > 0 && (float) $row->purchase_price > 0 ),
+			];
+		}
+	}
+
 	wp_localize_script(
 		'alqiyama-main',
 		'alqiyamaData',
@@ -67,6 +78,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			'nonce'         => wp_create_nonce( 'alqiyama_inquiry_nonce' ),
 			'todayRate'     => $rate_value,
 			'rateAvailable' => $rate_value > 0,
+			'ratesByPurity' => $rates_by_purity,
 			'lang'          => $current_lang,
 			'defaultTaKeys' => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_default_ta_keys() : [],
 			'i18n'          => class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_dictionary() : [],
