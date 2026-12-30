@@ -56,6 +56,14 @@ add_action( 'wp_enqueue_scripts', function () {
 	);
 
 	$today_rate_row = class_exists( 'AlQiyama_DB' ) ? AlQiyama_DB::get_today_rate() : null;
+	if ( ! $today_rate_row && class_exists( 'AlQiyama_DB' ) ) {
+		foreach ( AlQiyama_DB::get_today_rates_all() as $purity_row ) {
+			if ( $purity_row && (float) $purity_row->rate_per_gram > 0 ) {
+				$today_rate_row = $purity_row;
+				break;
+			}
+		}
+	}
 	$rate_value     = $today_rate_row ? (float) $today_rate_row->rate_per_gram : 0;
 	$current_lang   = class_exists( 'AlQiyama_I18n' ) ? AlQiyama_I18n::get_lang() : 'default';
 

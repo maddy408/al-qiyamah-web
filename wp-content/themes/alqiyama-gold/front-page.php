@@ -9,6 +9,14 @@ $theme_uri  = get_template_directory_uri();
 $theme_dir  = get_template_directory();
 $img_ver    = file_exists( $theme_dir . '/assets/images/jewel-1.webp' ) ? '?v=' . filemtime( $theme_dir . '/assets/images/jewel-1.webp' ) : '';
 $today_rate = class_exists( 'AlQiyama_DB' ) ? AlQiyama_DB::get_today_rate() : null;
+if ( ! $today_rate && class_exists( 'AlQiyama_DB' ) ) {
+	foreach ( AlQiyama_DB::get_today_rates_all() as $purity_row ) {
+		if ( $purity_row && (float) $purity_row->rate_per_gram > 0 ) {
+			$today_rate = $purity_row;
+			break;
+		}
+	}
+}
 $branches   = class_exists( 'AlQiyama_DB' ) ? AlQiyama_DB::get_branches( true ) : [];
 $settings   = class_exists( 'AlQiyama_DB' ) ? AlQiyama_DB::get_settings() : [];
 

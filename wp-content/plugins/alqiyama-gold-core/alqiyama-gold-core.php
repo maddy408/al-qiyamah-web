@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALQIYAMA_CORE_VERSION', '1.0.0' );
+define( 'ALQIYAMA_CORE_VERSION', '1.1.0' );
 define( 'ALQIYAMA_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'ALQIYAMA_CORE_URL', plugin_dir_url( __FILE__ ) );
 
