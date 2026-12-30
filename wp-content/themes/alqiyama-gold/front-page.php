@@ -756,12 +756,6 @@ $aq_branch_addr = function ( $addr ) use ( $aq_lang ) {
 								alt="<?php echo esc_attr( $branch->branch_name ); ?>"
 								class="branch-map-photo"
 								width="280" height="280" loading="lazy" decoding="async">
-							<span class="branch-map-pin-badge branch-map-pin-overlay" aria-hidden="true">
-								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-									<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-									<circle cx="12" cy="10" r="3"/>
-								</svg>
-							</span>
 							<?php if ( ! empty( $branch->map_url ) ) : ?>
 								<a href="<?php echo esc_url( $branch->map_url ); ?>"
 									target="_blank"
