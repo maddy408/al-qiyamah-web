@@ -89,7 +89,17 @@ define( 'WP_DEBUG', false );
 
 /* Add any custom values between this line and the "stop editing" line. */
 
-define('ALQIYAMA_SMTP_PASS', 'tihd ldix pkpr adhd');
+/**
+ * Optional authenticated SMTP for the Al Qiyama Gold inquiry notification email.
+ * Leave these undefined to fall back to PHP's default mail transport.
+ * Never commit real credentials here - set them only in your local/production
+ * wp-config.php (which is gitignored), or as server environment variables.
+ */
+// define( 'ALQIYAMA_SMTP_HOST', 'smtp.example.com' );
+// define( 'ALQIYAMA_SMTP_USER', 'your-email@example.com' );
+// define( 'ALQIYAMA_SMTP_PASS', 'your-smtp-password-or-app-password' );
+// define( 'ALQIYAMA_SMTP_PORT', 587 );
+// define( 'ALQIYAMA_SMTP_SECURE', 'tls' );
 
 /* That's all, stop editing! Happy publishing. */
 
